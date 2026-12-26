@@ -34,11 +34,12 @@
 <symbol id="art-folder" viewBox="0 0 176 140"><path class="k" d="M10 22l8-14h50l12 14h86l4 112H10z"/><path class="p" d="M26 14l126 10-2 30H24z"/><path class="b" d="M4 42h164l-4 94H10z"/><path class="k" d="M10 46Q85 48.5 160 46Q85 43.5 10 46Z"/><path class="p" d="M18 70l108-7 3 50-109 6z"/><text class="k t" x="22" y="112" font-size="52" transform="rotate(-3 60 100)">2021</text><path class="sp" fill="none" stroke-width="2" d="M166 42l-54 6M166 42l-46 28M166 42l-24 50M166 42l-6 60M128 46q2 9 8 14 5 8 13 11 5 5 12 4M116 48q2 13 11 19 7 12 20 18 6 5 15 4"/></symbol>
 </svg>
 
-<div class="room">
+<div class="room" id="top">
 <header class="bar">
-<span class="name">AJ’s desk</span>
+<a class="name" href="#top">AJ’s desk</a>
 <a href="#theme-engine" data-open><span class="long">Theme:&nbsp;</span><span id="current">wallpaper-2021.json</span></a>
 <time id="clock"></time>
+<button id="mode" type="button" hidden></button>
 </header>
 
 <main class="room-main">
@@ -48,6 +49,7 @@
 <p>I’m Ajay Bhargav, a software developer. AJ is fine. I build Android apps, tools for notes, and a harness that keeps coding agents busy. Pick something up: the first five are private for now, the rest is out in the open.</p>
 <a class="cta" href="https://github.com/ajdroid270">Find me on GitHub</a>
 </div>
+<p class="hint deep-only">Scroll to walk along the desk.<span> Drag to look round.</span></p>
 </div>
 
 <ul class="desk" aria-label="Things on the desk">
@@ -66,26 +68,35 @@
 <div class="veil"></div>
 <div class="papers">
 <section class="win" id="alterego" aria-labelledby="alterego-h">
+<div class="card">
 <div class="grip"><span>the mask</span><button class="shut-btn" type="button" aria-label="Close the mask"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 190 236" style="--w:190;--h:236" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-mask"/></svg><div><h2 id="alterego-h">AlterEgo</h2><p class="kind">An Android app. Kotlin and Jetpack Compose.</p></div></div>
 <p>For writing something down quickly, and finding it again when it matters. The second half is the hard one.</p>
 <p>It is local-first, and what you write stays plain Markdown files.</p>
 <p>The name: everyone has another self. This one takes notes.</p>
+<button class="btn deep-only" type="button" data-play="alterego" data-go="Turn it round" data-back="Turn it back">Turn it round</button>
+<p class="step deep-only"><a href="#top">← the whole desk</a> <a href="#muninn">the raven →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="muninn" aria-labelledby="muninn-h">
+<div class="card">
 <div class="grip"><span>the raven</span><button class="shut-btn" type="button" aria-label="Close the raven"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 250 272" style="--w:250;--h:272" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-raven"/></svg><div><h2 id="muninn-h">Muninn</h2><p class="kind">An MCP server. TypeScript.</p></div></div>
 <p>It turns a folder of Markdown files into a graph you can ask questions. The good questions are “what is blocked?” and “what got dropped?”</p>
 <p>The name: Muninn is one of Odin’s two ravens. The name is usually translated as memory.</p>
 <p class="js-only" id="memory"></p>
+<button class="btn deep-only" type="button" data-dropped>Show me what I dropped</button>
+<p class="step deep-only"><a href="#alterego">← the mask</a> <a href="#theme-engine">the paint →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win wide" id="theme-engine" aria-labelledby="theme-engine-h">
+<div class="card">
 <div class="grip"><span>the paint</span><button class="shut-btn" type="button" aria-label="Close the paint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 160 214" style="--w:160;--h:214" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-tin"/></svg><div><h2 id="theme-engine-h">theme-engine</h2><p class="kind">A runtime theme engine for Jetpack Compose. Kotlin.</p></div></div>
@@ -98,19 +109,26 @@
 <label class="editor">The open file, yours to edit
 <textarea id="theme-file" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
 </div>
+<p class="step deep-only"><a href="#muninn">← the raven</a> <a href="#berk">the island →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="berk" aria-labelledby="berk-h">
+<div class="card">
 <div class="grip"><span>the island</span><button class="shut-btn" type="button" aria-label="Close the island"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 280 240" style="--w:280;--h:240" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-isle"/></svg><div><h2 id="berk-h">Berk</h2><p class="kind">My harness for running coding agents. Kotlin.</p></div></div>
 <p>Two parts: a daemon on the Mac, and an Android app.</p>
 <p>The name: Berk is the Viking island in <cite>How to Train Your Dragon</cite>. Coding agents are also useful, also a bit much, and also go better with some training.</p>
+<button class="btn deep-only" type="button" data-play="berk" data-go="Call the boats in" data-back="Let them wander">Call the boats in</button>
+<p class="step deep-only"><a href="#theme-engine">← the paint</a> <a href="#golem">the clay figure →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="golem" aria-labelledby="golem-h">
+<div class="card">
 <div class="grip"><span>the clay figure</span><button class="shut-btn" type="button" aria-label="Close the clay figure"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 232 300" style="--w:232;--h:300" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-golem"/></svg><div><h2 id="golem-h">Golem</h2><p class="kind">My dotfiles. Shell, with chezmoi.</p></div></div>
@@ -120,40 +138,79 @@
 <p id="asleep" role="status">This one is asleep. Golems start when you give them the word.</p>
 <button class="btn" id="word" type="button">Give it the word</button>
 </div>
+<p class="step deep-only"><a href="#berk">← the island</a> <a href="#scroll">the scroll →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="scroll" aria-labelledby="scroll-h">
+<div class="card">
 <div class="grip"><span>the scroll</span><button class="shut-btn" type="button" aria-label="Close the scroll"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 142 196" style="--w:142;--h:196" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-scroll"/></svg><div><h2 id="scroll-h" class="long">Custom ScrollView support</h2><p class="kind">A merged pull request to react-native-wheel-scrollview-picker.</p></div></div>
 <p>It lets you bring your own ScrollView to the wheel picker.</p>
 <p>The name: it is a ScrollView change, so it is a scroll.</p>
 <a class="go" href="https://github.com/rheng001/react-native-wheel-scrollview-picker/pull/18">Read pull request #18</a>
+<button class="btn deep-only" type="button" data-play="scroll" data-go="Unroll it" data-back="Roll it up">Unroll it</button>
+<p class="step deep-only"><a href="#golem">← the clay figure</a> <a href="#fork">the fork →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="fork" aria-labelledby="fork-h">
+<div class="card">
 <div class="grip"><span>the fork</span><button class="shut-btn" type="button" aria-label="Close the fork"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 118 214" style="--w:118;--h:214" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-fork"/></svg><div><h2 id="fork-h" class="long">transaction-sms-parser</h2><p class="kind">My fork.</p></div></div>
 <p>It reads transaction messages. My version is better at the UPI and card ones.</p>
 <p>The name: it is a fork.</p>
 <a class="go" href="https://github.com/ajdroid270/transaction-sms-parser">See the fork on GitHub</a>
+<button class="btn deep-only" type="button" data-play="fork" data-go="Read the message" data-back="Put it back together">Read the message</button>
+<p class="step deep-only"><a href="#scroll">← the scroll</a> <a href="#first-try">the old folder →</a></p>
+</div>
 </div>
 </section>
 
 <section class="win" id="first-try" aria-labelledby="first-try-h">
+<div class="card">
 <div class="grip"><span>the old folder</span><button class="shut-btn" type="button" aria-label="Close the old folder"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5 5 2l5 5 5-5 3 3-5 5 5 5-3 3-5-5-5 5-3-3 5-5z" fill="currentColor"/></svg></button></div>
 <div class="body">
 <div class="head"><svg viewBox="0 0 176 140" style="--w:176;--h:140" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-folder"/></svg><div><h2 id="first-try-h">The first try</h2><p class="kind">This site, 2021.</p></div></div>
 <p>I started this site as a desktop, with a menu bar, folder icons and a wallpaper. Then I never finished it.</p>
 <p>This is me finishing it. The colours are taken from that wallpaper, and I kept one folder.</p>
 <p>Inside the folder: nothing. It was that kind of project.</p>
-<p class="js-only">Windows drag by the top bar, or with Shift and the arrow keys. Esc puts them away.</p>
+<p class="deep-only">Nearly nothing. A menu bar, one icon, and the outline of a second.</p>
+<p class="js-only flat-only">Windows drag by the top bar, or with Shift and the arrow keys. Esc puts them away.</p>
+<button class="btn deep-only" type="button" data-play="first-try" data-go="Open it" data-back="Shut it">Open it</button>
+<p class="step deep-only"><a href="#fork">← the fork</a> <a href="#end">the whole desk →</a></p>
+</div>
 </div>
 </section>
 </div>
+
+<section class="close deep-only" id="end" tabindex="-1" aria-labelledby="end-h">
+<h2 id="end-h">That is the whole desk.</h2>
+<p id="dropped"></p>
+<div class="ways">
+<a class="cta" href="https://github.com/ajdroid270">Find me on GitHub</a>
+<button class="btn" type="button" data-dropped>Show me what I dropped</button>
+<a class="go" href="#top">Back to the start</a>
+</div>
+</section>
+
+<nav class="trail deep-only" aria-label="Along the desk">
+<ol>
+<li><a href="#alterego" aria-label="AlterEgo, the mask"><svg viewBox="0 0 190 236" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-mask"/></svg></a></li>
+<li><a href="#muninn" aria-label="Muninn, the raven"><svg viewBox="0 0 250 272" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-raven"/></svg></a></li>
+<li><a href="#theme-engine" aria-label="theme-engine, the paint"><svg viewBox="0 0 160 214" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-tin"/></svg></a></li>
+<li><a href="#berk" aria-label="Berk, the island"><svg viewBox="0 0 280 240" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-isle"/></svg></a></li>
+<li><a href="#golem" aria-label="Golem, the clay figure"><svg viewBox="0 0 232 300" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-golem"/></svg></a></li>
+<li><a href="#scroll" aria-label="A scroll, the scroll"><svg viewBox="0 0 142 196" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-scroll"/></svg></a></li>
+<li><a href="#fork" aria-label="A fork, the fork"><svg viewBox="0 0 118 214" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-fork"/></svg></a></li>
+<li><a href="#first-try" aria-label="2021, the old folder"><svg viewBox="0 0 176 140" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-folder"/></svg></a></li>
+</ol>
+<i aria-hidden="true"></i>
+</nav>
 <script src="desk.js"></script>
 </body>
 </html>

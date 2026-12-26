@@ -12,6 +12,10 @@
   var seen = [];       // what the raven remembers; gone when you leave
   var pushed = false;  // did a sheet add a history entry?
 
+  // Two ways to see the desk. "Deep" is the 3D walk in desk3d.js, where the page
+  // scrolls and none of the window code below runs.
+  var isDeep = function () { return root.classList.contains("deep"); };
+
   /* ---------- windows ---------- */
 
   function place(win, from) {
@@ -46,6 +50,7 @@
   }
 
   function open(id, from) {
+    if (isDeep()) return;
     var win = document.getElementById(id);
     if (!win || !win.classList.contains("win")) return;
     var fresh = stack.indexOf(win) < 0;
@@ -86,6 +91,7 @@
     if (pushed && top && location.hash !== "#" + top.id) { pushed = false; close(top); }
   });
   addEventListener("hashchange", function () {
+    if (isDeep()) return;
     var id = location.hash.slice(1);
     if (id && !(stack.length && stack[stack.length - 1].id === id)) open(id);
   });
@@ -99,24 +105,21 @@
   });
 
   $$("[data-open]").forEach(function (a) {
-    a.setAttribute("role", "button");
-    a.setAttribute("aria-haspopup", "dialog");
     a.addEventListener("click", function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (isDeep() || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       open(a.getAttribute("href").slice(1), a);
     });
     a.addEventListener("keydown", function (e) {
-      if (e.key === " ") { e.preventDefault(); a.click(); }
+      if (e.key === " " && !isDeep()) { e.preventDefault(); a.click(); }
     });
   });
 
   $$(".win").forEach(function (win) {
     var grip = $(".grip", win), drag = null;
-    win.setAttribute("role", "dialog");
     win.tabIndex = -1;
     $(".shut-btn", win).addEventListener("click", function () { close(win); });
-    win.addEventListener("pointerdown", function () { raise(win); });
+    win.addEventListener("pointerdown", function () { if (!isDeep()) raise(win); });
     grip.addEventListener("pointerdown", function (e) {
       if (isSheet.matches || e.button || e.target.closest("button")) return;
       drag = { x: e.clientX - win.offsetLeft, y: e.clientY - win.offsetTop };
@@ -131,11 +134,22 @@
     // Shift + arrows does what dragging does.
     win.addEventListener("keydown", function (e) {
       var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      if (!d || !e.shiftKey || isSheet.matches || e.target.tagName === "TEXTAREA") return;
+      if (!d || !e.shiftKey || isDeep() || isSheet.matches || e.target.tagName === "TEXTAREA") return;
       e.preventDefault();
       move(win, win.offsetLeft + d[0] * 24, win.offsetTop + d[1] * 24);
     });
   });
+
+  // Links that open windows are buttons; links that scroll are links.
+  function roles() {
+    var deep = isDeep();
+    $$("[data-open]").forEach(function (a) {
+      if (deep) { a.removeAttribute("role"); a.removeAttribute("aria-haspopup"); }
+      else { a.setAttribute("role", "button"); a.setAttribute("aria-haspopup", "dialog"); }
+    });
+    $$(".win").forEach(function (w) { if (deep) w.removeAttribute("role"); else w.setAttribute("role", "dialog"); });
+  }
+  roles();
 
   $(".veil").addEventListener("click", function () {
     if (stack.length) close(stack[stack.length - 1]);
@@ -162,11 +176,15 @@
   function list(names) {
     return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
   }
+  var name = function (t) { return t.name; };
+  function dropped() { return things.filter(function (t) { return t.id !== "muninn" && seen.indexOf(t.id) < 0; }); }
   function remember(id) {
-    if (seen.indexOf(id) < 0) seen.push(id);
-    var name = function (t) { return t.name; };
+    if (id && seen.indexOf(id) < 0) seen.push(id);
     var been = things.filter(function (t) { return t.id !== "muninn" && seen.indexOf(t.id) >= 0; }).map(name);
-    var not = things.filter(function (t) { return t.id !== "muninn" && seen.indexOf(t.id) < 0; }).map(name);
+    var not = dropped().map(name);
+    $("#dropped").textContent = !not.length ? "The raven kept count. You stopped at everything, so nothing got dropped."
+      : "The raven kept count. You went straight past " + list(not) + ".";
+    $$("[data-dropped]").forEach(function (b) { b.hidden = !not.length; });
     $("#memory").textContent =
       !been.length ? "This raven is watching too. So far you have opened nothing but the raven."
       : !not.length ? "This raven is watching too. You have opened everything. Nothing got dropped."
@@ -175,7 +193,7 @@
 
   var raven = $('.thing[href="#muninn"] svg'), queued = false;
   addEventListener("pointermove", function (e) {
-    if (queued || calm.matches || e.pointerType === "touch") return;
+    if (queued || isDeep() || calm.matches || e.pointerType === "touch") return;
     queued = true;
     requestAnimationFrame(function () {
       queued = false;
@@ -190,11 +208,13 @@
   /* ---------- the golem ---------- */
 
   var word = $("#word"), asleep = $("#asleep");
-  word.addEventListener("click", function () {
-    var up = root.classList.toggle("awake");
+  word.addEventListener("click", function () { if (!isDeep()) golem(!root.classList.contains("awake")); });
+  function golem(up) {
+    if (up === root.classList.contains("awake")) return;
+    root.classList.toggle("awake", up);
     asleep.textContent = up ? "It is awake, and waiting for instructions." : "This one is asleep. Golems start when you give them the word.";
     word.textContent = up ? "Take the word back" : "Give it the word";
-  });
+  }
 
   /* ---------- the theme engine, toy edition ---------- */
 
@@ -208,7 +228,7 @@
     "broken.json": ["#ffd9a0", "#ffc46b", "#fff3e2", "#ff6a4d", "#3fa9e0"]
   };
   var editor = $("#theme-file"), verdict = $("#verdict"), files = $("#files"), current = $("#current");
-  var good = "wallpaper-2021.json", timer;
+  var good = "wallpaper-2021.json", timer, worn = FILES[good], deep = null;
 
   function write(c) {
     return "{\n" + KEYS.map(function (k, i) { return '  "' + k + '": "' + c[i] + '"'; }).join(",\n") + "\n}";
@@ -246,9 +266,12 @@
     try { t = JSON.parse(text); wrong = fault(t); } catch (e) { wrong = "that is not valid JSON"; }
     if (wrong) {
       verdict.textContent = name + " refused: " + wrong + ". Nothing crashed. Still wearing " + good + ".";
+      if (deep) deep.refuse(t && KEYS.every(function (k) { return /^#[0-9a-f]{6}$/i.test(t[k]); }) ? KEYS.map(function (k) { return t[k]; }) : null);
       return;
     }
     good = name;
+    worn = KEYS.map(function (k) { return t[k]; });
+    if (deep) deep.wear(worn);
     KEYS.forEach(function (k) { root.style.setProperty("--" + k, t[k]); });
     $('meta[name="theme-color"]').content = t.ink;
     current.textContent = name;
@@ -274,7 +297,7 @@
       clearTimeout(timer);
       editor.value = write(FILES[name]);
       load(name, editor.value);
-      verdict.scrollIntoView({ block: "nearest" });
+      if (!isDeep()) verdict.scrollIntoView({ block: "nearest" });
     });
     files.appendChild(b);
   });
@@ -284,7 +307,79 @@
     timer = setTimeout(function () { load("yours.json", editor.value); }, 500);
   });
 
-  /* ---------- arriving at a link such as /#golem ---------- */
+  /* ---------- the third dimension ---------- */
 
-  if (location.hash.length > 1) open(location.hash.slice(1));
+  // The flat desk is always there first and always enough. desk3d.js is fetched
+  // after the page has loaded, and only where it can run and is welcome.
+  var KEY = "desk", mode = $("#mode"), asked = false, waiting = false;
+  function choice() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function choose(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* private window: it just will not be remembered */ } }
+  function able(fussy) {
+    try {
+      var gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: fussy });
+      if (!gl) return false;
+      var end = gl.getExtension("WEBGL_lose_context");
+      if (end) end.loseContext();
+      return true;
+    } catch (e) { return false; }
+  }
+  function openHash() { if (location.hash.length > 1) open(location.hash.slice(1)); }
+  function label() {
+    mode.textContent = isDeep() ? "Flat" : "3D";
+    mode.setAttribute("aria-label", isDeep() ? "Switch to the flat desk" : "Switch to the 3D desk");
+  }
+  function fetch3d() {
+    if (asked) return;
+    asked = true;
+    var s = document.createElement("script");
+    s.src = "desk3d.js";
+    s.onerror = function () { desk.failed(""); };
+    document.body.appendChild(s);
+  }
+  function goDeep() {
+    if (!deep) { waiting = true; fetch3d(); return; }
+    waiting = false;
+    stack.slice().forEach(hide);
+    pushed = false;
+    golem(false);
+    deep.enter();
+    roles(); label();
+  }
+  function goFlat() {
+    waiting = false;
+    if (deep && isDeep()) deep.leave();
+    golem(false);
+    roles(); label();
+  }
+  var desk = window.desk = {
+    longest: "This raven is watching too. You have opened " + list(things.filter(function (t) { return t.id !== "muninn"; }).map(name)) + ". Dropped so far: the mask.",
+    things: things, remember: remember, golem: golem,
+    dropped: function () { return dropped().map(function (t) { return t.id; }); },
+    arrived: function (d) { deep = d; deep.wear(worn); if (waiting && !calm.matches) goDeep(); },
+    ready: function () { mode.hidden = calm.matches; },
+    // Something went wrong: the flat desk, with whatever was being read still open.
+    failed: function (id) {
+      var was = waiting || id;
+      mode.hidden = true;
+      goFlat();
+      if (id) open(id); else if (was) openHash();
+    }
+  };
+  mode.addEventListener("click", function () {
+    if (isDeep()) { choose("flat"); goFlat(); } else { choose("3d"); goDeep(); }
+  });
+  calm.addEventListener("change", function () {
+    mode.hidden = calm.matches || !able(false);
+    if (calm.matches) goFlat(); else if (choice() !== "flat" && !mode.hidden) goDeep();
+  });
+
+  remember("");
+  var want = choice(), saving = navigator.connection && navigator.connection.saveData;
+  if (!calm.matches && able(false)) mode.hidden = false;
+  if (!mode.hidden && want !== "flat" && (want === "3d" || (!saving && able(true)))) {
+    waiting = true;
+    var later = function () { (window.requestIdleCallback || setTimeout)(fetch3d); };
+    if (document.readyState === "complete") later(); else addEventListener("load", later);
+  } else openHash();
+  label();
 })();

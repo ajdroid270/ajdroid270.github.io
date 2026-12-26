@@ -386,3 +386,140 @@ h2.long { font-size: 31px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .thing:hover svg, .thing:active svg, .cta:hover, .shut-btn:hover svg { transform: none; translate: none; }
 }
+
+/* ---------- the bar, both ways ---------- */
+
+.bar .name { text-decoration: none; padding: 0; }
+.bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+.deep-only { display: none !important; }
+
+/* ---------- 3D: a page that scrolls, with the scene standing behind it ---------- */
+
+.deep { scroll-behavior: smooth; overflow-anchor: none; background: var(--wall); }
+.deep .deep-only { display: revert !important; }
+.deep .btn.deep-only { display: inline-block !important; }
+.deep .flat-only, .deep .deep-only[hidden], .deep .btn[hidden] { display: none !important; }
+.deep body { touch-action: pan-y pinch-zoom; cursor: grab; }
+.deep.held body, .deep.held a { cursor: grabbing; }
+.deep.held { user-select: none; -webkit-user-select: none; }
+.probe { position: absolute; width: 0; height: 100vh; height: 100svh; visibility: hidden; }
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.deep .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; cursor: default; }
+.deep .room { padding-top: 44px; }
+.deep .room-main, .deep .papers, .deep .close { position: relative; z-index: 1; }
+.deep .thing svg { visibility: hidden; }
+.deep .thing { -webkit-user-drag: none; }
+.deep .label { background: none; }
+.hint { font-size: 16px; }
+
+.deep .papers { display: block; padding: 0; }
+.deep .win.win {
+  display: block;
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0 var(--pad) 20vh;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  background: none;
+  animation: none;
+  z-index: auto;
+  scroll-margin-top: var(--from, 0);
+  pointer-events: none;
+}
+.deep .card {
+  position: sticky;
+  top: var(--pin, 80px);
+  width: 440px;
+  margin-left: auto;
+  background: var(--paper);
+  clip-path: polygon(0 5px, 100% 0, calc(100% - 4px) 100%, 5px calc(100% - 5px));
+  pointer-events: auto;
+  cursor: auto;
+}
+.deep .wide .card { width: 510px; }
+.deep .files button { font-size: 15px; padding-inline: 6px; gap: 8px; white-space: nowrap; }
+.deep .files { gap: 4px; }
+.deep .grip, .deep .head svg { display: none; }
+.deep .win:focus-visible .card { outline: 3px solid var(--ink); outline-offset: -8px; }
+.deep .step.step { display: flex !important; justify-content: space-between; gap: 12px; margin: 4px -8px -12px; }
+.step a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+
+.close.close { min-height: 100vh; min-height: 100svh; padding: calc(44px + clamp(20px, 3.5vh, 48px)) var(--pad) 0; outline: none; }
+.close h2 { font-size: min(7.4vw, 13vh); line-height: .92; margin-left: -.03em; }
+.close p { max-width: 34em; margin: clamp(16px, 2.6vh, 28px) 0; font-size: clamp(17px, 1.4vw, 24px); }
+.ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.close .btn { min-height: 56px; background: none; color: var(--ink); border: 3px solid var(--ink); }
+
+.trail.trail { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; background: var(--ink); cursor: default; padding-bottom: env(safe-area-inset-bottom); }
+.deep .trail { visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+.deep.walking .trail { visibility: visible; opacity: 1; }
+.trail ol { display: flex; list-style: none; margin: 0 auto; padding: 0; max-width: 720px; }
+.trail li { flex: 1 1 0; min-width: 0; }
+.trail a { display: grid; place-items: end center; height: 56px; padding: 0 0 11px; }
+.trail svg { width: 36px; height: 34px; background: none; opacity: .72; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+/* ink drawings on an ink bar: their ink plate is printed in the wall colour */
+.trail svg { --ink: var(--wall); }
+.trail a:hover svg { opacity: 1; }
+.trail a[aria-current] svg { opacity: 1; transform: scale(1.18); }
+.trail a:focus-visible { outline: 3px solid var(--paper); outline-offset: -4px; }
+.trail i { position: absolute; left: max(0px, (100% - 720px) / 2); bottom: calc(4px + env(safe-area-inset-bottom)); width: min(12.5%, 90px); height: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 36px 3px no-repeat; pointer-events: none; }
+
+@media (max-width: 899px) {
+  /* no room for eight labels: the pictures below and the bar do that job */
+  .deep .room { min-height: 100vh; min-height: 100svh; }
+  .deep .desk { position: absolute; bottom: 60px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .deep .hero { flex: none; padding-block: 24px 0; gap: 16px; }
+}
+@media (max-width: 760px), (max-height: 520px) and (max-width: 899px) {
+  .deep .win.win { margin: 0 0 14vh; }
+  .deep .card, .deep .wide .card { width: 100%; clip-path: polygon(0 7px, 100% 0, 100% 100%, 0 100%); }
+  .deep .body { padding: 20px 20px 18px; }
+  .close h2 { font-size: 13vw; }
+  .ways { gap: 10px 20px; }
+}
+/* same height asleep or awake, with or without something dropped */
+.deep #asleep { min-height: 3em; }
+.deep .card .btn[hidden] { display: inline-block !important; visibility: hidden; }
+@media (min-width: 900px) {
+  /* the desk has to fit the first screen, labels and all */
+  .deep .room { height: 100vh; height: 100svh; min-height: 560px; }
+  .deep .hero { gap: clamp(10px, 2.6vh, 28px); padding-block: clamp(10px, 2vh, 28px); min-height: 0; }
+  .deep h1 { font-size: min(8.5vw, 15.5vh); }
+}
+@media (min-width: 900px) and (max-width: 1180px) and (min-height: 700px) {
+  .deep h1 { font-size: min(10.6vw, 14vh); }
+}
+@media (min-width: 900px) and (max-height: 640px) {
+  .deep .hint { display: none !important; }
+}
+@media (max-width: 480px) {
+  .deep .hint span { display: none; }
+  .deep .files { grid-template-columns: 1fr 1fr; gap: 2px; margin-inline: -8px; }
+  .deep .files button { font-size: 13.5px; padding-inline: 4px; gap: 6px; letter-spacing: -.01em; }
+  .deep .chip { width: 25px; }
+  .bar { gap: 8px 14px; }
+  .bar time { display: none; }
+}
