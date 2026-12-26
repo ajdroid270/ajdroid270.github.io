@@ -73,6 +73,7 @@ button, textarea { font: inherit; color: inherit; }
   background: var(--ink);
   color: var(--paper);
   font-size: 15px;
+  white-space: nowrap;
 }
 .bar .name { font: 400 21px/1 var(--display); margin-right: auto; }
 .bar a {
@@ -335,6 +336,7 @@ h2.long { font-size: 31px; }
 @media (max-width: 599px) {
   .hero { flex: none; padding-block: 28px 12px; gap: 20px; }
   h1 { font-size: 13.6vw; line-height: .92; }
+  h1 span { display: inline; }
   .cta { align-self: stretch; justify-content: center; }
   .desk { --u: calc(100vw / 620); grid-template-columns: 1fr 1fr; }
   .label { padding: 11px 10px 16px; }
@@ -375,6 +377,9 @@ h2.long { font-size: 31px; }
 
 @media (max-width: 420px) {
   .files { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+  .bar time { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
