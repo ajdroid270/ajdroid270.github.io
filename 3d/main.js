@@ -83,7 +83,7 @@ probe.className = "probe";
 function measure() {
   box.w = root.clientWidth; box.h = probe.offsetHeight; box.full = canvas.clientHeight;
   wide = box.w >= 900;
-  const phone = box.w <= 760 || box.h <= 520 && box.w < 900, bar = 44, strip = $(".trail").offsetHeight;
+  const phone = box.w < 600 || box.w <= 760 && box.h > 520, bar = 44, strip = $(".trail").offsetHeight;
   box.phone = phone;
   // room for the longest thing the raven can say, so its card never changes height
   const memory = $("#memory"), said = memory.textContent;
@@ -107,12 +107,15 @@ function measure() {
   // scroll positions
   const y = scrollY; box.hero = $(".hero").getBoundingClientRect().bottom + y;
   const top = e => e.getBoundingClientRect().top + y;
+  box.end = top(endText);
   stops = [[0, 1]];
   cards.forEach((c, i) => {
     const t = top(c), h = c.firstElementChild.offsetHeight, pin = parseFloat(c.style.getPropertyValue("--pin")), d = parseFloat(c.style.getPropertyValue("--from"));
     stops.push([t - d, 2 * i + 2], [t + c.offsetHeight - h - pin, 2 * i + 3]);
   });
   stops.push([Math.min(top($(".close")), root.scrollHeight - innerHeight), END]);
+
+  box.said = $(".ways").getBoundingClientRect().bottom - $(".close").getBoundingClientRect().top;
 
   // the things, on one long desk
   const F = wide ? 120 : 110;
@@ -162,9 +165,11 @@ function whole(last) {
     return { eye: [x, y, box.F + D], to: [x, y, 0], f: D, px: x - side * box.F / (D + box.F), py: base - y, near: Math.max(20, D - 1500) };
   }
   // Tall and narrow: from one end, looking down its length.
-  const r = { x: 14, w: box.w - 28, y: last ? box.h * .46 : box.hero + 10, b: box.h - $(".trail").offsetHeight - 12 };
-  const s = last ? 1 : -1, mid = box.len / 2, a = s * (1.0 - .35 * look.x.x * s), D = 1500;
-  const eye = [mid + Math.sin(a) * D, 760, Math.cos(a) * D], to = [mid + s * 130, 60, 0];
+  const r = { x: 14, w: box.w - 28, y: last ? box.said + 12 : box.hero + 10, b: box.h - $(".trail").offsetHeight - 12 };
+  r.y = Math.min(r.y, r.b - 76);
+  const flat = span(r.w / (r.b - r.y), 1, 4.4);      // the shorter the space, the more from the front
+  const s = last ? 1 : -1, mid = box.len / 2, a = s * (mix(1, .34, flat) - .35 * look.x.x * s), D = 1500;
+  const eye = [mid + Math.sin(a) * D, mix(760, 420, flat), Math.cos(a) * D], to = [mid + s * 130, 60, 0];
   return fit({ eye, to }, r);
 }
 const tmp = new Vector3();
@@ -324,7 +329,7 @@ setInterval(() => { if (live && !running && !document.hidden) { blink = 1; blink
 
 /* ---------- the parts of the page that follow ---------- */
 
-const links = [...document.querySelectorAll(".trail a")], marker = $(".trail i"), deskList = $(".desk");
+const links = [...document.querySelectorAll(".trail a")], marker = $(".trail i"), deskList = $(".desk"), endText = $("#end");
 let shown = -1, played = {};
 function page(k) {
   const fade = clamp(1 - scrollY / (box.h * .2));
@@ -334,6 +339,7 @@ function page(k) {
     deskList.style.opacity = fade;
     deskList.style.pointerEvents = fade < .5 ? "none" : "";
   } else { held = 0; deskList.style.cssText = ""; }
+  endText.style.opacity = clamp((.2 - (box.end - scrollY) / box.h) / .15);   // not on top of things still going past
   root.classList.toggle("walking", fade < .5 || !wide);
   marker.style.transform = `translateX(${clamp((S - 2.5) / 2, -.5, N - .5) * 100}%)`;
   marker.style.opacity = S < 1.6 || S > END - .4 ? 0 : 1;
@@ -396,7 +402,7 @@ function hit(x, y) {
   return stop === undefined ? null : { stop, sun: stop === ISLAND && o.parent === things[ISLAND].sun };
 }
 let drag = null, ate = 0;
-const SKIP = "button, textarea, input, .card, .bar, .trail, .hero h1, .hero p, .hero a, .close a, .close button, .close h2, .close p";
+const SKIP = "button, textarea, input, .card, .bar, .trail, .hero h1 span, .hero p:not(.hint), .hero a, .close a, .close button, .close h2, .close p";
 function down(e) {
   if (!live || e.button || !e.isPrimary || e.target.closest(SKIP)) return;
   const k = stopAt(S);
@@ -559,7 +565,7 @@ function leave() {
   root.classList.remove("deep", "walking", "held");
   deskList.style.cssText = "";
   cards.forEach(c => { c.style.height = c.style.marginBottom = ""; });
-  $("#memory").style.minHeight = "";
+  $("#memory").style.minHeight = endText.style.opacity = "";
   canvas.remove(); probe.remove();
   scrollTo({ top: 0, behavior: "instant" });
   history.replaceState(null, "", location.pathname + location.search);

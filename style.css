@@ -426,6 +426,7 @@ h2.long { font-size: 31px; }
 .deep .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; cursor: default; }
 .deep .room { padding-top: 44px; }
 .deep .room-main, .deep .papers, .deep .close { position: relative; z-index: 1; }
+.deep h1 span { width: fit-content; }
 .deep .thing svg { visibility: hidden; }
 .deep .thing { -webkit-user-drag: none; }
 .deep .label { background: none; }
@@ -493,7 +494,7 @@ h2.long { font-size: 31px; }
   .deep .desk { position: absolute; bottom: 60px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .deep .hero { flex: none; padding-block: 24px 0; gap: 16px; }
 }
-@media (max-width: 760px), (max-height: 520px) and (max-width: 899px) {
+@media (max-width: 760px) and (min-height: 521px), (max-width: 599px) {
   .deep .win.win { margin: 0 0 14vh; }
   .deep .card, .deep .wide .card { width: 100%; clip-path: polygon(0 7px, 100% 0, 100% 100%, 0 100%); }
   .deep .body { padding: 20px 20px 18px; }
@@ -513,6 +514,18 @@ h2.long { font-size: 31px; }
   .deep h1 { font-size: min(10.6vw, 14vh); }
 }
 @media (min-width: 900px) and (max-height: 640px) {
+  .deep .hint { display: none !important; }
+}
+/* phones on their side */
+@media (min-width: 600px) and (max-width: 899px) and (max-height: 520px) {
+  .deep .hero { gap: 10px; padding-top: 10px; }
+  .deep h1 { font-size: min(8.5vw, 13.5vh); }
+  .deep .intro { flex-direction: row; align-items: center; gap: 24px; }
+  .deep .intro p { font-size: 15px; }
+  .deep .card, .deep .wide .card { width: min(440px, 52vw); }
+  .close.close { padding-top: 54px; }
+  .close h2 { font-size: 12vh; }
+  .close p { margin: 8px 0 10px; font-size: 16px; }
   .deep .hint { display: none !important; }
 }
 @media (max-width: 480px) {
