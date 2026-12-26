@@ -316,7 +316,6 @@ function frame(now) {
   if (tilt.to && !drag && Math.abs(S - 2 * k - .5) > .7) tilt.to = 0;
   for (const s of springs()) if (s.step(dt)) busy = true;
   if (pouring(dt)) busy = true;
-  if (blink) { blink = now < blinkEnd ? 1 : 0; busy = true; }
   pose();
   gl.render(scene, camera);
   page(k);
@@ -324,8 +323,8 @@ function frame(now) {
   if (busy && gap < 200) { gap > 30 ? slow++ : quick++; if (slow > 40 && slow > quick && slack > .55) { slack *= .8; slow = quick = 0; measure(); } if (quick > 300) slow = quick = 0; }
   if (busy) requestAnimationFrame(frame); else running = false;
 }
-let blinkEnd = 0;
-setInterval(() => { if (live && !running && !document.hidden) { blink = 1; blinkEnd = performance.now() + 130; wake(); } }, 5200);
+// a blink is two frames, one shut and one open
+setInterval(() => { if (live && !running && !document.hidden) { blink = 1; wake(); setTimeout(() => { blink = 0; wake(); }, 130); } }, 5200);
 
 /* ---------- the parts of the page that follow ---------- */
 
@@ -339,7 +338,9 @@ function page(k) {
     deskList.style.opacity = fade;
     deskList.style.pointerEvents = fade < .5 ? "none" : "";
   } else { held = 0; deskList.style.cssText = ""; }
-  endText.style.opacity = clamp((.2 - (box.end - scrollY) / box.h) / .15);   // not on top of things still going past
+  const said = clamp((.2 - (box.end - scrollY) / box.h) / .15);   // not on top of things still going past
+  endText.style.opacity = said;
+  endText.style.pointerEvents = said < .5 ? "none" : "";
   root.classList.toggle("walking", fade < .5 || !wide);
   marker.style.transform = `translateX(${clamp((S - 2.5) / 2, -.5, N - .5) * 100}%)`;
   marker.style.opacity = S < 1.6 || S > END - .4 ? 0 : 1;
@@ -565,7 +566,7 @@ function leave() {
   root.classList.remove("deep", "walking", "held");
   deskList.style.cssText = "";
   cards.forEach(c => { c.style.height = c.style.marginBottom = ""; });
-  $("#memory").style.minHeight = endText.style.opacity = "";
+  $("#memory").style.minHeight = endText.style.cssText = "";
   canvas.remove(); probe.remove();
   scrollTo({ top: 0, behavior: "instant" });
   history.replaceState(null, "", location.pathname + location.search);
@@ -576,6 +577,7 @@ build().then(() => {
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onResize);
   addEventListener("keydown", key);
+  endText.addEventListener("focusin", () => { if (live && at(scrollY) < END - .02) go(END); });
   addEventListener("pointerdown", down);
   addEventListener("pointermove", move, { passive: true });
   addEventListener("pointerup", up);

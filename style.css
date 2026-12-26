@@ -430,6 +430,7 @@ h2.long { font-size: 31px; }
 .deep .thing svg { visibility: hidden; }
 .deep .thing { -webkit-user-drag: none; }
 .deep .label { background: none; }
+.deep .label b { white-space: nowrap; }
 .hint { font-size: 16px; }
 
 .deep .papers { display: block; padding: 0; }
@@ -513,7 +514,11 @@ h2.long { font-size: 31px; }
 @media (min-width: 900px) and (max-width: 1180px) and (min-height: 700px) {
   .deep h1 { font-size: min(10.6vw, 14vh); }
 }
-@media (min-width: 900px) and (max-height: 640px) {
+/* laptop windows: shrink the headline before the labels fall off the screen */
+@media (min-width: 900px) and (max-height: 800px), (min-width: 1500px) and (max-height: 880px) {
+  .deep h1 { font-size: min(8.5vw, 11.8vh); }
+}
+@media (min-width: 900px) and (max-height: 720px) {
   .deep .hint { display: none !important; }
 }
 /* phones on their side */
