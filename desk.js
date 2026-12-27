@@ -31,22 +31,28 @@
 
   // How big things are, in centimetres: wide, high with the raven on top, deep. The raven
   // is 14 cm and the same bird everywhere. low: the height before its scene has played, where
-  // that differs. turn and tip: where you stand to look at it.
+  // that differs. own: without the raven. turn and tip: where you stand to look at it.
   const RAVEN_IS = 14.4, GAP = 20;
   const ROOM = [
-    { art: "mask", w: 18, h: 35.6, d: 17, turn: .3, tip: .1 },
+    { art: "mask", own: 35.6, w: 18, h: 35.6, d: 17, turn: .3, tip: .1 },
     { art: "books", w: 27, h: 24.3, d: 20, turn: .34, tip: .2 },
-    { art: "tin", w: 19, h: 32.4, d: 17, turn: .3, tip: .24 },
-    { art: "berk", w: 42.2, h: 36, d: 42, turn: .26, tip: .3 },
-    { art: "golem", w: 33, h: 45.6, low: 37, d: 20, turn: .26, tip: .1 },
-    { art: "scroll", w: 19, h: 46.7, low: 37.4, d: 7, turn: .34, tip: .1 },
-    { art: "fork", w: 14, h: 36, d: 11, turn: .32, tip: .12 },
-    { art: "folder", w: 29.5, h: 41.5, low: 36, d: 17, turn: .3, tip: .14 }
+    { art: "tin", own: 30, w: 22, h: 32.4, d: 17, turn: .3, tip: .24 },
+    { art: "berk", own: 30, w: 42.2, h: 36, d: 42, turn: .26, tip: .3 },
+    { art: "golem", own: 31.5, w: 33, h: 45.6, low: 37, d: 20, turn: .26, tip: .1 },
+    { art: "scroll", own: 21.5, w: 19, h: 46.7, low: 37.4, d: 7, turn: .34, tip: .1 },
+    { art: "fork", own: 22, w: 14, h: 36, d: 11, turn: .32, tip: .12 },
+    { art: "folder", own: 21.5, w: 29.5, h: 41.5, low: 36, d: 17, turn: .3, tip: .14 }
   ];
   let at0 = 0;
   ROOM.forEach((t, i) => { t.x = at0 += i ? ROOM[i - 1].w / 2 + GAP + t.w / 2 : 0; });
   const SHARE = .84;              // of the space that is free, whatever it is, every thing takes this much
   const PUSH = 16;                // the neighbours make room for the one you are looking at
+  // Before the walk and after it they stand together, as for a photograph: x and z from the
+  // middle of the group. One order for a wide window, one for a narrow one.
+  const GROUP = {
+    wide: [[-47, 8], [-20, 22], [9, 21], [21, -15], [-24, -18], [36, 23], [54, 21], [57, -16]],
+    tall: [[-35, 4], [-18, 25], [5, 25], [17, -17], [-17, -19], [24, 22], [58, 16], [46, -14]]
+  };
 
   const stops = $$(".stop"), hero = $("#top"), endText = $("#end"), N = stops.length, END = 2 * N + 2;
   const things = stops.map((s, i) => Object.assign(ROOM[i], { id: s.id, name: s.dataset.name })), IDS = things.map(t => t.id);
@@ -124,27 +130,21 @@
   // The view as a list of numbers: the point it looks at, from what side and height, how many
   // pixels a centimetre is there, how far away the eye is (both as logarithms, so that twice
   // as near feels like twice as near), and where on the screen that point is.
-  const TX = 0, TY = 1, YAW = 3, TIP = 4, SIZE = 5, FAR = 6, PX = 7, PY = 8, REST = 9;
+  const TX = 0, TY = 1, YAW = 3, TIP = 4, SIZE = 5, FAR = 6, PX = 7, PY = 8, REST = 9, TEAM = 10;
   function station(k, r, flat, late) {
     if (k === 0) return whole(r, flat, false);
     if (k > N) return whole(r, flat, true);
     const t = things[k - 1], tall = late ? t.h : t.low || t.h, a = flat ? 0 : t.turn, b = flat ? 0 : t.tip;
     const w = t.w * Math.cos(a) + t.d * Math.sin(a), h = tall * Math.cos(b) + t.d * Math.sin(b) * .8;
     const size = SHARE * Math.min(r.w / w, r.h / h);
-    return [t.x, tall / 2, 0, a, b, Math.log(size), Math.log(flat ? 1500 : Math.max(w, h) * 3.6), r.x + r.w / 2, r.y + r.h / 2, 1];
+    return [t.x, tall / 2, 0, a, b, Math.log(size), Math.log(flat ? 1500 : Math.max(w, h) * 3.6), r.x + r.w / 2, r.y + r.h / 2, 1, 0];
   }
-  // The start: from the near end, down the length of the desk. The end: back from the other side.
+  // The start and the end: everything at once.
   function whole(r, flat, last) {
-    const L = things[N - 1].x;
-    if (flat) {
-      const some = last ? things : things.slice(0, box.side && r.w / r.h > .9 ? 3 : 2);
-      const a = some[0].x - some[0].w / 2, z = some[some.length - 1].x + some[some.length - 1].w / 2, h = Math.max(...some.map(t => t.h));
-      const size = Math.min(r.w * .96 / (z - a), r.h * .8 / h);
-      return [(a + z) / 2, h / 2, 0, 0, 0, Math.log(size), Math.log(1500), r.x + r.w / 2, r.b - h * size * .62, 0];
-    }
-    const wide = span(r.w / r.h, .8, 2.6);
-    const c = last ? [L * mix(.6, .5, wide), 14, 0, mix(1.16, .5, wide), mix(.2, .24, wide), 0, Math.log(L * mix(.72, 1.1, wide)), 0, 0, 0] : [things[0].x + 26, 17, 0, mix(-1.1, -.82, wide), .13, 0, Math.log(92), 0, 0, 0];
-    return fitted(c, r, last ? things : things.slice(0, 5));
+    const L = things[N - 1].x, x = last ? L - 30 : 30, tall = r.w / r.h < 1.25;
+    box.team = tall ? GROUP.tall : GROUP.wide;
+    const c = [x, 14, 0, flat ? 0 : last ? .22 : -.22, flat ? 0 : tall ? .4 : .3, 0, Math.log(flat ? 1500 : tall ? 190 : 200), 0, 0, 0, 1];
+    return fitted(c, r, flat);
   }
   const spot = {};
   // where a point of the room is on the screen
@@ -153,15 +153,17 @@
     const X = x - c[0], Yy = y - c[1], Z = z - c[2], fwd = X * sa + Z * ca, depth = D - (fwd * cb + Yy * sb), q = f / Math.max(depth, 1);
     spot.x = c[PX] + (X * ca - Z * sa) * q; spot.y = c[PY] - (Yy * cb - fwd * sb) * q; spot.q = q; return spot;
   }
-  function bounds(c, t, x = t.x) {
+  // In a drawing there is no behind, so there the back row stands a little higher instead.
+  const RISE = .42, rise = i => -zs[i] * RISE * flatness;
+  function bounds(c, t, x = t.x, z = 0, y = 0) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const a of [-.5, .5]) for (const h of [0, 1]) for (const z of [-.5, .5]) { const p = project(c, x + a * t.w * (h ? .8 : 1), h * t.h, z * t.d * (h ? .6 : 1)); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    for (const a of [-.5, .5]) for (const h of [0, 1]) for (const d of [-.5, .5]) { const p = project(c, x + a * t.w * (h ? .8 : 1), y + h * t.h, z + d * t.d * (h ? .6 : 1)); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
     return { x: x0, y: y0, r: x1, b: y1 };
   }
-  function fitted(c, r, some) {
+  function fitted(c, r, flat) {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const t of some) { const b = bounds(c, t); x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.r); y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.b); }
-    const k = Math.min(r.w * .97 / (x1 - x0), r.h * .94 / (y1 - y0));
+    things.forEach((t, i) => { const [x, z] = box.team[i], b = bounds(c, i === RAVEN ? t : { ...t, h: Math.min(t.h, t.own || t.h) }, c[0] + x, flat ? 0 : z, flat ? -z * RISE : 0); x0 = Math.min(x0, b.x); x1 = Math.max(x1, b.r); y0 = Math.min(y0, b.y); y1 = Math.max(y1, b.b); });
+    const k = Math.min(r.w * .98 / (x1 - x0), r.h * .94 / (y1 - y0));
     c[SIZE] = Math.log(k); c[PX] = r.x + r.w / 2 - k * (x0 + x1) / 2; c[PY] = r.y + r.h * .5 - k * (y0 + y1) / 2;
     return c;
   }
@@ -210,6 +212,7 @@
       c = to.map((x, i) => glide(trip.cam[i], trip.pace[i] * trip.T, x, trip.u));
       c[SIZE] -= up; c[FAR] += up * (1 - flatness);
       aside(c, Math.min(1, up * 1.4));
+      if (trip.lift) c[TEAM] *= 1 - Math.min(1, up);          // from group to group they pass through the line
       if (trip.lift) c[REST] = Math.min(c[REST], Math.abs(trip.u - .5) * 2.6 - .3);
     } else {
       c = view(aim);
@@ -277,13 +280,16 @@
   const birdG = make("g", {}, row), bird = make("use", { href: "#art-raven" }, birdG), birdUp = make("use", { href: "#art-raven-b" }, birdG);
   const flown = { on: RAVEN, t: 1, x0: 0, y0: 0, x: 0, y: 0, flip: 1 };
   // where the raven sits on each drawing, before and after its scene
-  const PERCH = /* perch */[[[0, 35.4], [0, 35.4]]]/* /perch */;
+  const PERCH = /* perch */[[[0,35.4],[0,35.4]],[[1,9.92],[1,9.92]],[[-6.4,17.45],[-6.4,17.45]],[[-7,21.35],[-7,21.35]],[[1.5,22.23],[0,31.35]],[[0,21.12],[0,32.42]],[[0,21.7],[0,21.7]],[[-9,21],[-9,26.5]]]/* /perch */;
+  let order = "";
   function sketch(dt) {
     let busy = false;
+    const now = things.map((_, i) => i).sort((a, b) => zs[a] - zs[b] || a - b);
+    if (now.join() !== order) { order = now.join(); row.append(...now.map(i => drawn[i].g), birdG); }
     const c = cam, q = Math.exp(c[SIZE]);
     stage.style.opacity = "";
     drawn.forEach((d, i) => {
-      const x = c[PX] + (xs[i] - c[TX]) * q, y = c[PY] + c[TY] * q, t = things[i];
+      const x = c[PX] + (xs[i] - c[TX]) * q, y = c[PY] + (c[TY] - rise(i)) * q, t = things[i];
       const off = x + t.w * q * .8 < 0 || x - t.w * q * .8 > box.w;
       d.g.style.display = off ? "none" : "";
       if (off) return;
@@ -293,7 +299,7 @@
       show(d.b, b); if (d.m) show(d.m, m); show(d.a, 1 - Math.max(b, m) > .5 ? 1 : (1 - Math.max(b, m)) * 2);
     });
     // the raven: hops off, crosses in an arc, lands
-    const goal = roost(trip ? trip.s : aim).on, on = i => { const p = PERCH[i] || PERCH[0], e = span(acts[i], 1.35, 1.6); return [xs[i] + mix(p[0][0], p[1][0], e), mix(p[0][1], p[1][1], e)]; };
+    const goal = roost(trip ? trip.s : aim).on, on = i => { const p = PERCH[i] || PERCH[0], e = span(acts[i], 1.35, 1.6); return [xs[i] + mix(p[0][0], p[1][0], e), mix(p[0][1], p[1][1], e) + rise(i)]; };
     if (goal !== flown.on) { flown.x0 = flown.x; flown.y0 = flown.y; flown.on = goal; flown.t = 0; }
     const [px, py] = on(flown.on);
     if (flown.t < 1) {
@@ -314,7 +320,7 @@
   const spring = (k, c) => things.map(() => new Spring(0, k, c));
   const yaws = spring(60, 13), hops = spring(260, 13), look = { x: new Spring(0, 70, 15), y: new Spring(0, 70, 15) }, tilt = new Spring(0, 70, 15), sunset = new Spring(0, 26, 8), web = new Spring(0, 30, 7);
   const springs = () => [look.x, look.y, tilt, sunset, web, ...yaws, ...hops];
-  let xs = things.map(t => t.x), seen = things.map(() => 1), deep = null, live = false, running = false, last = 0;
+  let xs = things.map(t => t.x), zs = things.map(() => 0), seen = things.map(() => 1), deep = null, live = false, running = false, last = 0;
 
   // flat: 0 the room, 1 the drawings. It takes a second and a bit, and can turn round on the way.
   let flat = 1, flatTo = 1, flatness = 1;
@@ -324,11 +330,12 @@
     const c = cam, rest = clamp(c[REST]), here = c[TX];
     things.forEach((t, i) => {
       const d = t.x - here, away = ease(Math.abs(d) / (t.w / 2 + 14));
-      xs[i] = t.x + Math.sign(d) * PUSH * rest * away;
+      const g = ease(c[TEAM]), [gx, gz] = box.team[i];
+      xs[i] = mix(t.x + Math.sign(d) * PUSH * rest * away, here + gx, g); zs[i] = gz * g;
       seen[i] = 1 - ease(rest) * away;
     });
   }
-  const state = { get S() { return S; }, get aim() { return aim; }, get trip() { return trip; }, get cam() { return cam; }, get acts() { return acts; }, get xs() { return xs; }, get seen() { return seen; }, get flat() { return flat; }, yaws, hops, look, tilt, sunset, web, box, pointer: null, still: true, blink: 0 };
+  const state = { get S() { return S; }, get aim() { return aim; }, get trip() { return trip; }, get cam() { return cam; }, get acts() { return acts; }, get xs() { return xs; }, get zs() { return zs; }, rise, get seen() { return seen; }, get flat() { return flat; }, yaws, hops, look, tilt, sunset, web, box, pointer: null, still: true, blink: 0 };
   function paint(dt) {
     film(dt); spread();
     let busy = false;
@@ -487,7 +494,7 @@
     let best = null;
     things.forEach((t, i) => {
       if (seen[i] < .5) return;
-      const b = bounds(cam, t, xs[i]);
+      const b = bounds(cam, t, xs[i], zs[i], rise(i));
       if (x > b.x && x < b.r && y > b.y && y < b.b) best = { stop: i, raven: flown.on === i && y < b.b - (t.h - RAVEN_IS) * Math.exp(cam[SIZE]) };
     });
     return best;
@@ -564,7 +571,7 @@
     opening = true;
     go(2 * FOLDER + 3);
     const s = document.createElement("script");
-    s.src = "then/then.js"; s.onload = () => window.then2021({ from: () => bounds(cam, things[FOLDER], xs[FOLDER]), done: () => { opening = false; } });
+    s.src = "then/then.js"; s.onload = () => window.then2021({ from: () => bounds(cam, things[FOLDER], xs[FOLDER], zs[FOLDER], rise(FOLDER)), done: () => { opening = false; } });
     s.onerror = () => { opening = false; };
     document.body.append(s);
   }
@@ -613,7 +620,10 @@
     const s = root.style, t = pal.pack(c), tone = pal.tones(c), night = tone.night;
     pal.KEYS.forEach(k => s.setProperty("--" + k, t[k]));
     // the drawings have two tones of everything, like the room when its light is out
-    for (const k in tone) if (typeof tone[k] === "string") { s.setProperty("--t-" + k, tone[k]); s.setProperty("--d-" + k, "#" + pal.linear(tone[k]).map(v => ("0" + Math.round(255 * Math.pow(v * .56, 1 / 2.2)).toString(16)).slice(-2)).join("")); }
+    for (const k in tone) if (typeof tone[k] === "string") {
+      const lift = night && (k === "dark" || k === "gloss") ? 3 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
+      s.setProperty("--t-" + k, two(1)); s.setProperty("--d-" + k, two(.56));      // black things on a black wall need a little more
+    }
     const soft = pal.blend(t.ink, t.wall, .26);
     s.setProperty("--soft", Math.min(pal.ratio(soft, t.wall), pal.ratio(soft, t.paper)) >= 4.6 ? soft : t.ink);
     s.setProperty("--on", pal.on(tone.paint, c)); s.setProperty("--paint", tone.paint);
@@ -641,7 +651,8 @@
     return true;
   }
   const same = (a, b) => a.every((x, i) => x.toLowerCase() === b[i].toLowerCase());
-  const say = s => { verdict.textContent = s; };
+  let quiet = true;               // nothing has been touched yet
+  const say = s => { verdict.textContent = s; if (!quiet && !verdict.classList.contains("said")) { verdict.classList.add("said"); if (live && !box.side) relayout(true); } };
   function tell(n, c) { say(`${n} loaded. Ink on wall ${pal.show(pal.ratio(c[1], c[0]))}, ink on paper ${pal.show(pal.ratio(c[1], c[2]))}.`); }
   function called(n) {
     name = n; $("#current").textContent = n; $(".worn").setAttribute("aria-label", "Themes. Wearing " + n); $("#sheet-name").textContent = n;
@@ -856,7 +867,7 @@
     if (wrong) say(`${gift.name}.json refused: ${wrong}. Nothing crashed. Still wearing ${name}.`);
     else { worn = gift.colours; called(gift.name + ".json"); editor.value = pal.write(worn); swatch(worn); tell(gift.name + ".json", worn); }
   } else tell(name, worn);
-  dress(worn); remember("");
+  dress(worn); remember(""); quiet = false;
   const kept = history.state && history.state.s, hash = location.hash.slice(1);
   live = true;
   const s0 = kept !== undefined && kept !== null ? kept : stopOf(hash) ? begin(stopOf(hash)) : 0;

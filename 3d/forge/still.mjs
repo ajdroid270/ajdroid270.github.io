@@ -88,7 +88,7 @@ export const JOBS = {
       return d;
     }, [-9.4, 8, -9.4], [9.4, 18, 9.4], .16, 3200), "paint");
     const brush = new Part("brush"), l = fit((await found("brush.glb")).map(x => ({ ...x, g: withNormals(x.g) })), "y", 23);
-    for (const x of l) brush.add(x.g, x.mat?.startsWith("Mat.1_1") ? "paint" : x.mat === "Mat" ? "wood" : x.mat?.startsWith("Mat.1") ? "metal" : "wood", { crease: 35 });
+    for (const x of l) brush.add(x.g, x.mat?.startsWith("Mat.1_1") ? "paint" : x.mat === "Mat" ? "wood" : x.mat?.startsWith("Mat.1") ? "metal" : "wood", { crease: 35, turn: [Math.PI, 0, 0], at: [0, 23, 0] });
     shade([[p], [paint], [bail, at(0, 14.6, 0)]], 6); shade([[brush]], 3, false);
     return [p, bail, paint, brush];
   },
@@ -112,11 +112,11 @@ export const JOBS = {
     const mesh = new T.Mesh(land.geometry(), new T.MeshBasicMaterial({ side: 2 })), ray = new T.Raycaster(), high = (x, z) => { ray.set(new T.Vector3(x, 60, z), new T.Vector3(0, -1, 0)); return ray.intersectObject(mesh)[0]?.point.y ?? 3.2; };
     const spots = []; for (let x = -10; x <= 10; x += .5) for (let z = -10; z <= 10; z += .5) { const h = [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]].map(d => high(x + d[0], z + d[1])), lo = Math.min(...h), hi = Math.max(...h); if (hi > 4.5) spots.push({ x, z, lo, hi, d: hi - lo }); }
     const top = spots.filter(s => s.d < 1.7).sort((a, b) => b.hi - a.hi), picks = [];
-    for (const s of [...top].sort((a, b) => (a.d - a.hi * .16 - a.z * .13) - (b.d - b.hi * .16 - b.z * .13))) if (picks.length < 6 && picks.every(p => Math.hypot(p.x - s.x, p.z - s.z) > 4.1)) picks.push(s);
+    for (const s of [...top].sort((a, b) => (a.d - a.hi * .16 - a.z * .13) - (b.d - b.hi * .16 - b.z * .13))) if (picks.length < 5 && picks.every(p => Math.hypot(p.x - s.x, p.z - s.z) > 4.8)) picks.push(s);
     const house = (await found("house.glb")).filter(x => x), town = new Part("town");
-    const roles = { Main: "metal", Walls: "pale", Stone: "stone", Wood: "wood", Wood_Light: "wood" };
+    const roles = { Main: "clay", Walls: "pale", Stone: "stone", Wood: "wood", Wood_Light: "wood" };
     const hb = fit(house.map(x => ({ ...x, g: withNormals(x.g) })), "y", 1);
-    picks.forEach((s, i) => { const k = [4.3, 3.5, 3.1, 3.3, 2.9, 3][i], a = [.5, -.5, 1.2, .1, 2.2, -1][i]; for (const x of hb) town.add(x.g, i % 3 === 1 && x.mat === "Main" ? "cloth" : roles[x.mat] || "wood", { at: [s.x, s.lo - .1, s.z], turn: [0, a, 0], scale: k, crease: 30 }); });
+    picks.forEach((s, i) => { const k = [4.8, 3.9, 3.7, 3.6, 3.4][i], a = [.5, -.5, 1.2, .1, 2.2, -1][i]; for (const x of hb) town.add(x.mat === "Main" ? thin(mergeVertices(x.g), 260, .05) : x.g, i === 1 && x.mat === "Main" ? "cloth" : roles[x.mat] || "wood", { at: [s.x, s.lo - .1, s.z], turn: [0, a, 0], scale: k, crease: 30 }); });
     console.log("houses at", picks.map(s => [s.x, +s.hi.toFixed(1), s.z].join()).join(" | "), "peak", Math.max(...spots.map(s => s.hi)).toFixed(1), JSON.stringify(spots.sort((a, b) => b.hi - a.hi)[0]));
     const boat = new Part("boat"), ship = fit((await found("ship.glb")).map(x => ({ ...x, g: withNormals(x.g) })), "z", 7.4), sr = { DarkWood: "wood", Wood: "wood", LightWood: "wood", White: "pale", Red: "cloth" };
     for (const x of ship) boat.add(x.g.rotateY(Math.PI / 2), sr[x.mat], { crease: 38 });

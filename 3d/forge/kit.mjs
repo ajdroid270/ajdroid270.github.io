@@ -7,7 +7,7 @@ import { mergeVertices, mergeGeometries } from "three/examples/jsm/utils/BufferG
 await MeshoptSimplifier.ready;
 
 /* What a surface is made of. The page's five colours decide what that looks like. */
-export const ROLE = { pale: 0, dark: 1, metal: 2, cloth: 3, stone: 4, clay: 5, wood: 6, paper: 7, ink: 8, paint: 9, glow: 10, sea: 11, moss: 12, wall: 13, sheet: 14, gloss: 15 };
+export const ROLE = { pale: 0, dark: 1, metal: 2, cloth: 3, stone: 4, clay: 5, wood: 6, paper: 7, ink: 8, paint: 9, glow: 10, sea: 11, moss: 12, wall: 13, sheet: 14, gloss: 15, desk: 16, split: 17 };
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;

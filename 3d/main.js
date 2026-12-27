@@ -1,6 +1,6 @@
 // The room. desk.js decides where you are, what plays and where everything stands;
 // this only builds it, lights it and draws it. One file, fetched after the page is done.
-import { BufferAttribute, BufferGeometry, Color, Group, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Raycaster, RepeatWrapping, ShaderMaterial, TextureLoader, Scene, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, OrthographicCamera } from "three";
 import { surface, shared, backdrop, lights, ROLES, clamp, mix, ease, span } from "./look.js";
 import { open } from "./things.js";
 
@@ -20,10 +20,50 @@ const scene = new Scene(), camera = new PerspectiveCamera(), light = lights(scen
 
 const full = new BufferGeometry(); full.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
 const back = new Mesh(full, backdrop); back.frustumCulled = false; back.renderOrder = -9; back.raycast = () => {}; scene.add(back);
-const top = new PlaneGeometry(2400, 1400).rotateX(-PI / 2), look4 = new Float32Array(top.attributes.position.count * 4);
-for (let i = 0; i < look4.length; i += 4) { look4[i] = ROLES.indexOf("desk"); look4[i + 1] = 255; }
-top.setAttribute("_look", new BufferAttribute(look4, 4));
-const table = new Mesh(top, surface({ floor: true })); table.receiveShadow = true; table.raycast = () => {}; scene.add(table);
+// the desk: one long board of walnut, 70 cm deep, with a rounded edge and two ends
+const DESK = { a: -64, b: desk.things[N - 1].x + 62, back: -38, front: 33, thick: 4.2 };
+function board({ a, b, back, front, thick }) {
+  const edge = [[back, 0, 0, 1], [back, 0, 0, 1]], R = 1.3, pos = [], nor = [], idx = [];       // z, y, and which way it faces
+  for (let i = 0; i <= 8; i++) { const t = i / 8 * PI / 2; edge.push([front - R + R * Math.sin(t), -R + R * Math.cos(t), Math.sin(t), Math.cos(t)]); }
+  for (let i = 0; i <= 8; i++) { const t = i / 8 * PI / 2; edge.push([front - R + R * Math.cos(t), R - thick - R * Math.sin(t), Math.cos(t), -Math.sin(t)]); }
+  edge.push([back, -thick, 0, -1]);
+  for (const [z, y, nz, ny] of edge) for (const x of [a, b]) { pos.push(x, y, z); nor.push(0, ny, nz); }
+  for (let i = 0; i < edge.length - 1; i++) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+  for (const [x, n] of [[a, -1], [b, 1]]) { const c = pos.length / 3; for (const [z, y] of edge) { pos.push(x, y, z); nor.push(n, 0, 0); } for (let i = 1; i < edge.length - 1; i++) idx.push(c, c + i, c + i + 1); }
+  const g = new BufferGeometry(), look4 = new Float32Array(pos.length / 3 * 4);
+  for (let i = 0; i < look4.length; i += 4) { look4[i] = ROLES.indexOf("desk"); look4[i + 1] = 255; }
+  g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("normal", new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute("_look", new BufferAttribute(look4, 4)); g.setIndex(idx);
+  return g;
+}
+const table = new Mesh(board(DESK), surface({ floor: true, side: DoubleSide })); table.receiveShadow = true; table.raycast = () => {}; scene.add(table);
+
+/* ---------- where things touch the desk ---------- */
+
+// Looks up at each thing from under the board and keeps, softened, what is close to it.
+const SOLE = 128, under = new Scene(), upward = new OrthographicCamera(), quad = new Mesh(new PlaneGeometry(2, 2)), flatCam = new OrthographicCamera(-1, 1, 1, -1, 0, 2), spare = new WebGLRenderTarget(SOLE, SOLE);
+flatCam.position.z = 1; upward.up.set(0, 0, 1); upward.position.set(0, -.5, 0); upward.lookAt(0, 9, 0);
+under.overrideMaterial = new ShaderMaterial({ side: DoubleSide, vertexShader: "varying float y; void main() { vec4 p = modelMatrix * vec4(position, 1.); y = p.y; gl_Position = projectionMatrix * viewMatrix * p; }", fragmentShader: "varying float y; void main() { float k = clamp(1. - y / 5., 0., 1.); gl_FragColor = vec4(k * k, 0., 0., 1.); }" });
+const soften = new ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new Vector2() } }, depthTest: false, vertexShader: "varying vec2 q; void main() { q = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+  fragmentShader: "varying vec2 q; uniform sampler2D t; uniform vec2 d; void main() { float s = 0., w = 0.; for (float i = -6.; i <= 6.; i++) { float k = exp(-i * i / 14.); s += texture2D(t, q + d * i).r * k; w += k; } gl_FragColor = vec4(s / w, 0., 0., 1.); }" });
+function sole(t) {
+  const { w, d } = desk.things[t.i], W = w + 14, D = d + 14, rt = new WebGLRenderTarget(SOLE, SOLE);
+  const mat = new ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: rt.texture }, k: { value: 1 } }, vertexShader: "varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying vec2 q; uniform sampler2D t; uniform float k; void main() { float a = texture2D(t, q).r; gl_FragColor = vec4(0., 0., 0., a * (2. - a) * k); }" });
+  const m = new Mesh(new PlaneGeometry(W, D).rotateX(-PI / 2), mat), uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+  m.raycast = () => {}; m.position.y = .03; m.renderOrder = 1; scene.add(m); t.sole = { m, rt, W, D, at: -1 };
+}
+function press(t) {
+  const { rt, W, D } = t.sole, o = t.turn, p = o.position.clone(), r = o.rotation.y, was = gl.getRenderTarget(), v0 = o.visible;
+  o.position.set(0, 0, 0); o.rotation.y = 0; o.visible = true; under.add(o); under.updateMatrixWorld(true);
+  upward.left = -W / 2; upward.right = W / 2; upward.top = D / 2; upward.bottom = -D / 2; upward.near = 0; upward.far = 6; upward.updateProjectionMatrix(); upward.updateMatrixWorld();
+  gl.setClearColor(0, 1); const tm = gl.toneMapping, sh = gl.shadowMap.enabled; gl.toneMapping = 0;
+  gl.setRenderTarget(rt); gl.clear(); gl.render(under, upward); quad.material = soften;
+  for (let n = 0; n < 2; n++) {
+    soften.uniforms.t.value = rt.texture; soften.uniforms.d.value.set((n ? .45 : .22) / W, 0); gl.setRenderTarget(spare); gl.render(quad, flatCam);
+    soften.uniforms.t.value = spare.texture; soften.uniforms.d.value.set(0, (n ? .45 : .22) / D); gl.setRenderTarget(rt); gl.render(quad, flatCam);
+  }
+  gl.setRenderTarget(was); gl.toneMapping = tm; gl.shadowMap.enabled = sh;
+  scene.add(o); o.position.copy(p); o.rotation.y = r; o.visible = v0;
+}
 
 const things = desk.things.map((t, i) => { const turn = new Group(); turn.visible = false; scene.add(turn); return { turn, made: null, here: 0, i }; });
 let bird = null, ready = false;
@@ -31,12 +71,13 @@ let bird = null, ready = false;
 async function fetchThing(i) {
   const m = await open(desk.things[i].art, `${base}${desk.things[i].art}.glb`), t = things[i];
   m.root.traverse(o => { o.userData.stop = i; }); t.turn.add(m.root); t.made = m; t.here = ready ? 0 : 1; t.turn.visible = true;
-  await gl.compileAsync(scene, camera); desk.wake();
+  sole(t); await gl.compileAsync(scene, camera); desk.wake();
 }
 async function build() {
   const order = desk.order(), first = order.slice(0, 3), rest = order.slice(3);
   const birdUp = open("raven", base + "raven.glb").then(b => { bird = b; b.root.scale.setScalar(SCALE); b.root.traverse(o => { o.userData.raven = true; }); scene.add(b.root); });
-  await Promise.all([...first.map(fetchThing), birdUp]);
+  const wood = new TextureLoader().loadAsync(base + "walnut.webp").then(t => { t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy()); shared.uWood.value = t; });
+  await Promise.all([...first.map(fetchThing), birdUp, wood]);
   ready = api.ready = true; desk.ready();
   // the rest comes up out of the dark, nearest first
   for (const i of rest) await fetchThing(i);
@@ -143,7 +184,7 @@ function draw(st, dt) {
     if (!t.made) return;
     if (t.here < 1) { t.here = Math.min(1, t.here + dt / 1.1); busy = true; }
     const hop = st.hops[i].x * (1 - m), a = st.acts[i], seen = st.seen[i] * ease(t.here);
-    t.turn.position.set(st.xs[i], Math.max(0, hop) * 2.2, 0);
+    t.turn.position.set(st.xs[i], Math.max(0, hop) * 2.2 + st.rise(i), st.zs[i]);
     t.turn.scale.set(1 - hop * .02, 1 + hop * .04, 1 - hop * .02);
     t.turn.rotation.y = st.yaws[i].x * (1 - m);
     if (t.made.sunset) t.made.sunset(st.sunset.x);
@@ -151,6 +192,11 @@ function draw(st, dt) {
     if (t.made.set(clamp(a - 1), clamp(a), { drop: st.web.x, dt }) === true) busy = true;
     t.made.skin.userData.uSeen.value = seen; t.turn.visible = seen > .01;
     t.turn.traverse(o => { if (o.isMesh) o.castShadow = seen > .5; });
+    const s = t.sole;
+    if (s) {
+      if (seen > .01 && s.at !== a) { press(t); s.at = a; }
+      s.m.visible = seen > .01 && m < 1; s.m.position.x = st.xs[i]; s.m.position.z = st.zs[i]; s.m.rotation.y = t.turn.rotation.y; s.m.material.uniforms.k.value = .85 * seen * (1 - m) * (1 - clamp(hop) * .5);
+    }
   });
   scene.updateMatrixWorld();
   if (st.still && camera.matrixWorldInverse) aimCamera(c, st, D, f, m);
@@ -159,12 +205,13 @@ function draw(st, dt) {
 
   const wall = desk.linear(desk.wall()); shared.uWall.value.setRGB(...wall); shared.uWallOld.value.setRGB(...wall);
   const night = .2126 * wall[0] + .7152 * wall[1] + .0722 * wall[2] < .18;
-  shared.uNight.value = +night; shared.uGlow.value = night ? 1.9 : .06; shared.uFlat.value = ease(span(st.flat, .3, .82));
+  shared.uNight.value = +night; shared.uGlow.value = night ? 1.7 : .06; shared.uFlat.value = ease(span(st.flat, .3, .82));
   shared.uPool.value.set(c[7] / st.box.w, 1 - c[8] / st.box.full, st.box.side ? .62 : .5);
   shared.uHaze.value.set(D + 50 + m * 4e3, D + 330 + m * 9e3);
-  scene.environmentIntensity = night ? .5 : .95; light.fill.intensity = night ? .2 : .9; light.key.intensity = night ? 4 : 2.7; light.rim.intensity = night ? 5 : 1.2;
+  scene.environmentIntensity = night ? .5 : .8; light.fill.intensity = night ? .2 : .7; light.key.intensity = night ? 4 : 2.1; light.rim.intensity = night ? 5 : 1.2;
   // the lamp goes with you: from the upper left, in front
-  const reach = clamp(60 * Math.exp(-c[5]) * 9, 46, 150);
+  const g = c[10], reach = mix(46, 96, g);
+  shared.uLamp.value.set(c[0] - 3 * (1 - g), 2, mix(38, 78, g), mix(30, 42, g));
   light.key.target.position.set(c[0], 8, 0); light.key.position.set(c[0] - 78, 96, 58);
   light.rim.target.position.set(c[0], 14, 0); light.rim.position.set(c[0] + 70, 58, -70);
   const s = light.key.shadow.camera;
@@ -193,7 +240,7 @@ function size(b) {
 /* ---------- paint ---------- */
 
 let paint = null;
-const put = (u, tone) => ROLES.forEach((r, i) => u.value[i].setRGB(...desk.linear(tone[r]))), copy = (a, b) => a.value.forEach((c, i) => c.copy(b.value[i]));
+const put = (u, tone) => ROLES.forEach((r, i) => u.value[i].setRGB(...desk.linear(tone[r] || tone.pale))), copy = (a, b) => a.value.forEach((c, i) => c.copy(b.value[i]));
 const FULL = 1e6;
 function wear(c, how) {
   const tone = window.palette.tones(c);
@@ -236,6 +283,6 @@ function hit(x, y) {
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); api.ready = false; desk.lost(); });
 canvas.addEventListener("webglcontextrestored", () => { api.ready = true; desk.found(); });
 const api = { canvas, ready: false, draw, hit, size, wear, refuse, easier() { if (slack > .55) { slack *= .82; size(box); } } };
-if (/[?&]look\b/.test(location.search)) window.room = { gl, scene, camera, light, shared, things, get bird() { return bird; }, w };
+if (/[?&]look\b/.test(location.search)) window.room = { T: { Vector3, WebGLRenderTarget, OrthographicCamera }, gl, scene, camera, light, shared, things, get bird() { return bird; }, w };
 desk.arrived(api); size(desk.state.box);
 build().catch(e => { console.warn("The 3D desk did not start:", e); desk.failed(); });

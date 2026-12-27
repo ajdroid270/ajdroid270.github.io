@@ -136,6 +136,27 @@ body { -webkit-tap-highlight-color: transparent; }
 .ticks i.now { background: var(--accent); }
 .thanks { color: var(--soft); font-size: .92rem; }
 
+/* ---------- the drawings: two tones of everything ---------- */
+
+#row path, .defs path { stroke-width: 2; stroke-linejoin: round; }
+.pale { fill: var(--t-pale); stroke: var(--t-pale); } .pale.d { fill: var(--d-pale); stroke: var(--d-pale); }
+.dark { fill: var(--t-dark); stroke: var(--t-dark); } .dark.d { fill: var(--d-dark); stroke: var(--d-dark); }
+.metal { fill: var(--t-metal); stroke: var(--t-metal); } .metal.d { fill: var(--d-metal); stroke: var(--d-metal); }
+.cloth { fill: var(--t-cloth); stroke: var(--t-cloth); } .cloth.d { fill: var(--d-cloth); stroke: var(--d-cloth); }
+.stone { fill: var(--t-stone); stroke: var(--t-stone); } .stone.d { fill: var(--d-stone); stroke: var(--d-stone); }
+.clay { fill: var(--t-clay); stroke: var(--t-clay); } .clay.d { fill: var(--d-clay); stroke: var(--d-clay); }
+.wood { fill: var(--t-wood); stroke: var(--t-wood); } .wood.d { fill: var(--d-wood); stroke: var(--d-wood); }
+.paper { fill: var(--t-paper); stroke: var(--t-paper); } .paper.d { fill: var(--d-paper); stroke: var(--d-paper); }
+.ink { fill: var(--t-ink); stroke: var(--t-ink); } .ink.d { fill: var(--d-ink); stroke: var(--d-ink); }
+.paint { fill: var(--t-paint); stroke: var(--t-paint); } .paint.d { fill: var(--d-paint); stroke: var(--d-paint); }
+.glow { fill: var(--t-glow); stroke: var(--t-glow); } .glow.d { fill: var(--d-glow); stroke: var(--d-glow); }
+.sea { fill: var(--t-sea); stroke: var(--t-sea); } .sea.d { fill: var(--d-sea); stroke: var(--d-sea); }
+.moss { fill: var(--t-moss); stroke: var(--t-moss); } .moss.d { fill: var(--d-moss); stroke: var(--d-moss); }
+.wall { fill: var(--t-wall); stroke: var(--t-wall); } .wall.d { fill: var(--d-wall); stroke: var(--d-wall); }
+.sheet { fill: var(--t-sheet); stroke: var(--t-sheet); } .sheet.d { fill: var(--d-sheet); stroke: var(--d-sheet); }
+.gloss { fill: var(--t-gloss); stroke: var(--t-gloss); } .gloss.d { fill: var(--d-gloss); stroke: var(--d-gloss); }
+.desk { fill: var(--t-desk); stroke: var(--t-desk); } .desk.d { fill: var(--d-desk); stroke: var(--d-desk); }
+
 /* ---------- along the desk ---------- */
 
 .trail ol { display: flex; }
@@ -161,6 +182,9 @@ html:not(.js) .trail ol { flex-wrap: wrap; gap: 1rem; } html:not(.js) .trail li 
 
 .studio { display: grid; gap: .6rem; min-width: 0; }
 .verdict { color: var(--soft); font-size: .92rem; line-height: 1.35; min-height: 2.7em; }
+/* on a phone one quiet line at a time: what the paint is, until you touch it, then what you did */
+[data-shape=stack] #theme-engine .kind, [data-shape=stack] .verdict:not(.said), [data-shape=stack] #theme-engine .words:has(.said) .beats, [data-shape=stack] #theme-engine .ticks { display: none; }
+[data-shape=stack] #theme-engine .words:has(.studio[data-view=files]) .acts:not(:has(.btn)) { display: contents; }
 .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .1rem .4rem; }
 .studio .files button { justify-content: flex-start; border-color: transparent; padding: 0 .4rem; gap: .7rem; font-weight: 400; border-radius: .5rem; }
 .studio .files button[aria-pressed=true] { background: var(--paper); }

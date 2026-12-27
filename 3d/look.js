@@ -21,7 +21,8 @@ const SURFACE = {
   pale: [.55, 0, .35, 0], dark: [.46, 0, .3, 0], metal: [.3, 1, .25, 0], cloth: [.62, 0, .5, 0],
   stone: [.86, 0, .9, 0], clay: [.78, 0, .8, 0], wood: [.52, 0, .7, 0], paper: [.88, 0, .3, 0],
   ink: [.7, 0, 0, 0], paint: [.16, 0, 0, 0], glow: [.4, 0, 0, 1], sea: [.14, 0, .1, 0],
-  moss: [.95, 0, 1, 0], wall: [.6, 0, 0, 0], sheet: [.6, 0, 0, 0], gloss: [.2, 0, .1, 0], desk: [.7, 0, .6, 0]
+  moss: [.95, 0, 1, 0], wall: [.6, 0, 0, 0], sheet: [.6, 0, 0, 0], gloss: [.2, 0, .1, 0], desk: [.5, 0, .7, 0],
+  split: [.5, 0, .3, 0]     // the mask: pale on one side, dark on the other, a gold seam between
 };
 export const ROLES = Object.keys(SURFACE), N = ROLES.length;
 const colours = () => ROLES.map(() => new Color());
@@ -34,7 +35,7 @@ export const shared = {
   uWall: { value: new Color() }, uWallOld: { value: new Color() }, uGlow: { value: 0 }, uNight: { value: 1 },
   uScreen: { value: new Vector2(1, 1) }, uPool: { value: new Vector3(.5, .5, .5) },
   uHaze: { value: new Vector2(1e4, 1e5) },        // where the air starts to thicken, and where nothing is left
-  uGrain: { value: null }, uFloor: { value: 0 }
+  uGrain: { value: null }, uWood: { value: null }, uLamp: { value: new Vector4(0, 0, 40, 34) }  // the pool of light: where, and how wide
 };
 
 const AIR = /* glsl */`
@@ -46,7 +47,7 @@ vec3 air(float k) {
   vec2 p = (gl_FragCoord.xy / uScreen - uPool.xy) * vec2(uScreen.x / uScreen.y, 1.) / uPool.z;
   float d = dot(p, p), pool = exp(-d * 1.4);
   vec3 c = mix(uWallOld, uWall, k);
-  vec3 lit = uNight > .5 ? c * (1. + pool * uGlow) * mix(.82, 1., exp(-d * .25)) : c * mix(1. - uGlow, 1., exp(-d * .5));
+  vec3 lit = uNight > .5 ? c * (1. + pool * uGlow) * mix(.62, 1., exp(-d * .3)) : c * mix(1. - uGlow, 1., exp(-d * .5));
   return mix(lit, c, uFlat);
 }`;
 
@@ -65,7 +66,7 @@ function noiseMap() {
   return grain;
 }
 
-// bones: extra vertex code that bends the shape (the raven's neck). floor: this is the desk itself.
+// floor: this is the desk itself.
 export function surface({ floor = false, side = 0 } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, side });
   shared.uGrain.value = noiseMap(); m.userData.uSeen = { value: 1 };
@@ -77,23 +78,34 @@ export function surface({ floor = false, side = 0 } = {}) {
       .replace("#include <begin_vertex>", `#include <begin_vertex>
       vRole = int(_look.x + .5); vLook = _look.yz / 255.; vOwn = (modelMatrix * vec4(position, 0.)).xyz; vOwnN = normal; vAt = (modelMatrix * vec4(position, 1.)).xyz; vOwn = position;`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
-      uniform vec3 uOld[${N}]; uniform vec3 uNew[${N}]; uniform vec4 uSurface[${N}]; uniform vec3 uSpill; uniform sampler2D uGrain; uniform float uSeen;
+      uniform vec3 uOld[${N}]; uniform vec3 uNew[${N}]; uniform vec4 uSurface[${N}]; uniform vec3 uSpill; uniform sampler2D uGrain, uWood; uniform float uSeen; uniform vec4 uLamp;
       flat varying int vRole; varying vec2 vLook; varying vec3 vAt; varying vec3 vOwn; varying vec3 vOwnN; ${AIR}
       float grainAt(vec3 p, vec3 n) { vec3 a = abs(n); return texture2D(uGrain, a.y > a.x && a.y > a.z ? p.xz : a.x > a.z ? p.zy : p.xy).r; }
-      float gGrain; float gSpill; vec4 gSurface; vec3 gTone;`)
+      float gDark; float gGrain; float gSpill; vec4 gSurface; vec3 gTone;`)
       .replace("#include <color_fragment>", `
       gSurface = uSurface[vRole];
       gSpill = uSpill.z > 9e5 ? 1. : 1. - smoothstep(uSpill.z - 9., uSpill.z, distance(vAt, vec3(uSpill.x, 0., uSpill.y)) + sin(vAt.x * .31) * 1.6 + sin(vAt.z * .43 + 1.) * 1.6);
       gTone = mix(uOld[vRole], uNew[vRole], gSpill);
+      gDark = vRole == 1 || vRole == 15 ? 1. : 0.;
       if (vRole == 4) gTone = mix(gTone, mix(uOld[12], uNew[12], gSpill), smoothstep(.35, .65, vLook.y));
+      if (vRole == 17) {
+        float d = (vLook.y - .5) * 2., e = fwidth(d) * .75 + .004, side = smoothstep(-e, e, d), gold = 1. - smoothstep(.14 - e, .14 + e, abs(d));
+        gTone = mix(mix(mix(uOld[0], uNew[0], gSpill), mix(uOld[1], uNew[1], gSpill), side), mix(uOld[2], uNew[2], gSpill), gold);
+        gSurface = mix(mix(uSurface[0], uSurface[1], side), uSurface[2], gold); gDark = side * (1. - gold);
+      }
       if (vRole == 7) gTone *= 1. - .22 * vLook.y;
       #ifdef FLOOR
-        gGrain = texture2D(uGrain, vAt.xz * vec2(.0035, .055)).r * .7 + texture2D(uGrain, vAt.xz * vec2(.013, .21)).r * .3;
+        // round the front edge the grain goes on, as on a real board
+        gGrain = texture2D(uWood, vec2(vAt.x, vAt.z - vAt.y) / vec2(96., 78.)).r;
       #else
         vec3 q = vRole == 6 ? vOwn * vec3(.02, .12, .12) : vOwn * .085;
         gGrain = grainAt(q, normalize(vOwnN)) * .6 + grainAt(q * 3.7, normalize(vOwnN)) * .4;
       #endif
-      diffuseColor.rgb = gTone * (1. + (gGrain - .5) * .42 * gSurface.z);`)
+      #ifdef FLOOR
+        diffuseColor.rgb = gTone * mix(.42, 1.5, gGrain);
+      #else
+        diffuseColor.rgb = gTone * (1. + (gGrain - .5) * .42 * gSurface.z);
+      #endif`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = clamp(gSurface.x + (gGrain - .5) * .5 * gSurface.z, .06, 1.);")
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor = gSurface.y;")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
@@ -103,14 +115,18 @@ export function surface({ floor = false, side = 0 } = {}) {
       #endif`)
       .replace("#include <aomap_fragment>", `float open = vLook.x; reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= mix(open * open, 1., .1);
       reflectedLight.directDiffuse *= mix(1., open, .45); reflectedLight.directSpecular *= smoothstep(.1, .6, open);
+      vec2 fromLamp = (vAt.xz - uLamp.xy) / uLamp.zw; float pool = exp(-dot(fromLamp, fromLamp));
       #ifdef FLOOR
-        reflectedLight.directSpecular *= .12; reflectedLight.indirectSpecular *= .5;
+        reflectedLight.directSpecular *= .55 * pool; reflectedLight.directDiffuse *= mix(.04, 2.1, pool * pool); reflectedLight.indirectDiffuse *= mix(.35, 1., pool); reflectedLight.indirectSpecular *= mix(.2, .7, pool);
+      #else
+        reflectedLight.directDiffuse *= mix(.3, 1.08, pool);
       #endif`)
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = gTone * gSurface.w * 1.1;")
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = gTone * gSurface.w * .62;")
       .replace("#include <dithering_fragment>", `
       #ifndef FLOOR
       if (uFlat > 0.) {                                 // what is left when the light goes out: two tones each, as in the drawings
         float n = dot(normalize(vFlatN()), normalize(vec3(-.5, .72, .62)));
+        gTone *= 1. + 2. * gDark * uNight;
         vec3 two = mix(gTone * .56, gTone, step(.22, n * mix(1., vLook.x, .5)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(two, 1.)).rgb, uFlat);
       }

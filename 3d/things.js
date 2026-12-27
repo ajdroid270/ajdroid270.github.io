@@ -67,12 +67,13 @@ const MAKE = {
   /* ---------- theme-engine: a tin that gets tipped over ---------- */
   tin(root, part) {
     const can = pivot(root); part("tin", can); part("paint", can);
-    const bail = part("bail", can, 0, 14.6, 0), brush = part("brush", can, 1.6, 5.5, -1.5); bail.rotation.x = -.42; 
+    const bail = part("bail", can, 0, 14.6, 0), brush = part("brush", can, 1.9, 5.2, -1.6); bail.rotation.x = -.42; 
     return {
       perch: [can, -6.4, 17.45, 3.6],
       set(a) {
         const stir = Math.sin(a * PI * 6) * Math.sin(clamp(a) * PI);
-        brush.rotation.set(-.16 + stir * .1, .5 + a * .6, -.2 + Math.cos(a * PI * 6) * .05 * Math.sin(clamp(a) * PI));
+        // it leans on the rim, and only leaves it to stir
+        brush.rotation.set(-.14 + stir * .16, -.5 + a * .4, -.4 + Math.abs(stir) * .22, "ZXY");
       }
     };
   },

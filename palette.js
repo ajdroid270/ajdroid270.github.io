@@ -24,8 +24,9 @@
   var toLinear = function (v) { return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
   var toGamma = function (v) { return v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055; };
   function linear(hex) { return [1, 3, 5].map(function (i) { return toLinear(parseInt(hex.substr(i, 2), 16) / 255); }); }
+  function byte(v) { return ("0" + Math.round(clamp(toGamma(clamp(v, 0, 1)), 0, 1) * 255).toString(16)).slice(-2); }
   function hexOf(rgb) {
-    return "#" + rgb.map(function (v) { return ("0" + Math.round(clamp(toGamma(clamp(v, 0, 1)), 0, 1) * 255).toString(16)).slice(-2); }).join("");
+    return "#" + rgb.map(byte).join("");
   }
   function light(hex) { var c = linear(hex); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
   function ratio(a, b) { var x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
@@ -88,12 +89,13 @@
     pale = tone(pale, function (c) { return [clamp(c[0], .8, .93), Math.min(c[1], .05)]; });
     deep = tone(deep, function (c) { return [clamp(c[0], .2, .3), Math.min(c[1], .05)]; });
     var accent = tone(t.accent, function (c) { return [clamp(c[0], .5, .86), c[1]]; });
-    var metal = tone(t.accent, function (c) { return [clamp(c[0] + .06, .7, .86), Math.min(c[1], .13)]; });
+    // metal keeps the hue of the accent, but no metal is pink: the reds become copper
+    var m = lch(t.accent), metal = hex(clamp(m[0] + .04, night ? .7 : .58, night ? .84 : .74), Math.min(m[1], .125), m[2] < 60 ? mix(m[2], 60, .7) : m[2] > 330 ? 48 : m[2]);
     var cloth = tone(t.second, function (c) { return [clamp(c[0], .38, .74), Math.min(c[1], .14)]; });
     return {
       pale: pale, dark: deep, metal: metal, cloth: cloth,
       stone: tone(blend(deep, pale, .42), function (c) { return [c[0], c[1] * .8]; }),
-      clay: (function () { var c = lch(blend(pale, accent, .5)); return hex(clamp(c[0] - .14, .54, .66), Math.min(c[1], .075), c[2] - 14); })(),
+      clay: (function () { var c = lch(blend(pale, accent, .5)); return hex(clamp(c[0] - .14, .54, .66), Math.min(c[1], .075), clamp(c[2] > 200 ? 40 : c[2] - 14, 40, 90)); })(),
       wood: tone(blend(deep, accent, .3), function (c) { return [clamp(c[0] - .02, .3, .4), Math.min(c[1], .06)]; }),
       paper: tone(pale, function (c) { return [Math.min(.95, c[0] + .02), c[1]]; }), ink: deep,
       paint: accent, glow: tone(accent, function (c) { return [Math.max(.74, c[0]), c[1]]; }),
@@ -163,5 +165,5 @@
   }
   function link(n, list) { return "?wear=" + list.map(function (c) { return c.slice(1).toLowerCase(); }).join("-") + "&as=" + encodeURIComponent(name(n)); }
 
-  home.palette = { KEYS: KEYS, HEX: HEX, FILES: FILES, light: light, ratio: ratio, lch: lch, hex: hex, reach: reach, blend: blend, linear: linear, show: show, fault: fault, pack: pack, write: write, tones: tones, on: on, random: random, name: name, read: read, link: link };
+  home.palette = { KEYS: KEYS, HEX: HEX, FILES: FILES, light: light, ratio: ratio, lch: lch, hex: hex, reach: reach, blend: blend, linear: linear, byte: byte, show: show, fault: fault, pack: pack, write: write, tones: tones, on: on, random: random, name: name, read: read, link: link };
 })(typeof window === "undefined" ? globalThis : window);

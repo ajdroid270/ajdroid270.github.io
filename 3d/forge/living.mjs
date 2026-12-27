@@ -120,15 +120,16 @@ export function mask() {
     return smin(d, ball(x, y, z, [0, -9.5, 4], [1.9, 1.5, 1.5]), 1.6);
   };
   const seam = y => .55 * Math.sin(y * .42 + .6) + .28 * Math.sin(y * 1.13);
-  const cut = (f, g) => (x, y, z) => smax(Math.max(f(x, y, z), .35 - z), g(x, y, z), .12), box = [[-9.6, -13, -.2], [9.6, 13, 9.4]];
+  const box = [[-9.6, -13, -.2], [9.6, 13, 9.4]];
   const front = new Part("face");
-  front.add(carve(cut(calm, (x, y) => x - seam(y) + .1), ...box, .17, 6500), "pale");
-  front.add(carve(cut(calm, (x, y) => seam(y) + .1 - x), ...box, .17, 6500), "dark");
-  front.add(carve((x, y, z) => Math.max(calm(x, y, z) - .1, Math.abs(x - seam(y)) - .15, .35 - z), ...box, .11, 2600), "metal");
+  // one skin; every corner knows how far it is from the seam, and look.js draws the line
+  front.add(carve((x, y, z) => Math.max(calm(x, y, z), .3 - z), ...box, .16, 13000), "split", { wear: (x, y) => .5 + (x - seam(y)) / 2 });
   front.add(carve((x, y, z) => Math.max(awake(x, y, z), .35 - z), ...box, .17, 8000), "cloth", { turn: [0, Math.PI, 0] });
   for (const s of [1, -1]) front.add(new T.SphereGeometry(1.2, 24, 16), "metal", { at: [3.3 * s, 1.6, -3.75] }).add(new T.SphereGeometry(.62, 20, 12), "gloss", { at: [3.3 * s + .1, 1.65, -4.42] });
   front.add(plate(round(7, 3.4, .5), .3, .05), "pale", { at: [0, -5.1, -3.7] });                        // teeth
-  front.add(carve((x, y, z) => Math.max(dome(x, y, z) - .16, Math.abs(z) - .38), [-9.6, -13, -.8], [9.6, 13, .8], .16, 1400), "metal");
+  // where the two halves meet: one smooth band all the way round
+  const rim = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); let p = 4, q = 16; for (let n = 0; n < 24; n++) { const m = (p + q) / 2; if (dome(c * m, s * m, 0) < 0) p = m; else q = m; } return new T.Vector3(c * p, s * p, 0); });
+  front.add(new T.TubeGeometry(new T.CatmullRomCurve3(rim, true), 180, .36, 10, true), "metal");
   const stand = new Part("stand")
     .add(lathe([[0, 0], [5.6, 0], [5.85, .16], [5.85, .8], [5.6, 1.02], [1.2, 1.25], [.62, 1.7], [.4, 2.4], [.36, 11], [0, 11]], 64), "metal", { crease: 35 });
   return { face: front, stand };
