@@ -119,7 +119,7 @@ export function surface({ floor = false, side = 0 } = {}) {
       #ifdef FLOOR
         reflectedLight.directSpecular *= .55 * pool; reflectedLight.directDiffuse *= mix(.04, 2.1, pool * pool); reflectedLight.indirectDiffuse *= mix(.35, 1., pool); reflectedLight.indirectSpecular *= mix(.2, .7, pool);
       #else
-        reflectedLight.directDiffuse *= mix(.3, 1.08, pool);
+        reflectedLight.directDiffuse *= mix(.3, 1.08, pool); reflectedLight.directSpecular *= mix(.35, 1., pool);
       #endif`)
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = gTone * gSurface.w * .62;")
       .replace("#include <dithering_fragment>", `

@@ -202,14 +202,14 @@ const MAKE = {
 
   /* ---------- 2021 ---------- */
   folder(root, part) {
-    part("back"); part("papers"); const flap = part("flap", root, 0, .2, 1.9), seat = pivot(root, -9, 21, -2.1), page = part("page"), spider = part("spider");
+    part("back"); part("papers"); const flap = part("flap", root, 0, .2, 1.9), seat = pivot(root, -5.5, 21, -2.1), page = part("page"), spider = part("spider");
     return {
       perch: [seat, 0, 0, 0], lines: [],
       set(a, near, { drop = 0 } = {}) {
         flap.rotation.x = .06 + 1.02 * over(span(a, .05, .5), 1.2);
         const up = over(span(a, .35, .85), 1.4);
         page.position.set(1, mix(9, 19.6, up), -.55); page.rotation.z = .04 * up; page.scale.setScalar(mix(.9, 1, up));
-        seat.position.set(-9, Math.max(21, page.position.y + 6.9), mix(-2.1, -.55, span(a, .35, .5)));
+        seat.position.set(-5.5, Math.max(21, page.position.y + 6.9), mix(-2.1, -.55, span(a, .35, .5)));
         const y = mix(26.5, 15.5, drop);
         spider.visible = drop > .001 && a > .8; spider.position.set(7.6, y, .5); spider.rotation.y = drop * 6.28;
       }

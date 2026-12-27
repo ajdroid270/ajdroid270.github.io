@@ -32,7 +32,7 @@ await run("window.desk.wake = () => {}; 1");
 const look = (what, w, h, low, px) => run(`(async () => {
   const { gl, scene, camera, shared, things, bird, T } = room, W = ${w * px}, H = ${(h + low) * px};
   const all = things.map(t => t.turn).concat(bird.root); all.forEach(o => { o.visible = false; });
-  shared.uFlat.value = 1; shared.uSpill.value.z = 1e6; shared.uHaze.value.set(1e6, 2e6);
+  shared.uFlat.value = 1; shared.uNight.value = 0; shared.uSpill.value.z = 1e6; shared.uHaze.value.set(1e6, 2e6);
   shared.uNew.value.forEach((c, i) => c.setRGB(.9, .9 * (i % 5) / 4, .9 * Math.floor(i / 5) / 3));
   const state = ${JSON.stringify(what)}; let o, perch = null;
   if (state.bird) { o = bird.root; bird.pose(state.bird); o.position.set(0, 0, 0); bird.skin.userData.uSeen.value = 1; }

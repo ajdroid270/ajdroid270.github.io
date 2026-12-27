@@ -84,7 +84,7 @@
     const free = panels.map((p, i) => {
       const h = p.offsetHeight, r = side
         ? { x: p.offsetLeft + p.offsetWidth + (low ? 14 : 28), y: bar + 4, r: box.w - (low ? 14 : Math.max(24, box.w * .04)), b: floor - strip - 10 }
-        : { x: 14, y: bar + 2, r: box.w - 14, b: floor - strip - h - 6 };
+        : { x: 14, y: bar + 2, r: box.w - 14, b: floor - strip - h - 12 };
       p.style.setProperty("--h", h + "px");
       return { ...r, w: r.r - r.x, h: Math.max(60, r.b - r.y) };
     });
@@ -113,11 +113,12 @@
   // at a time as you scroll on: the text is all there, nothing scrolls inside anything.
   function fold(p, limit) {
     const cell = $(".beats", p), beats = $$(".beats > p", p);
-    p.classList.remove("folded"); cell.style.height = ""; beats.forEach(b => { b.style.transform = ""; });
+    p.classList.remove("folded", "tight"); cell.style.height = ""; beats.forEach(b => { b.style.transform = ""; });
     if (p.offsetHeight <= limit) return [null];
     p.classList.add("folded");
     const line = parseFloat(getComputedStyle(cell).lineHeight) || 24;
     cell.style.height = "0px";
+    if (limit - p.offsetHeight < 2 * line) p.classList.add("tight");
     const room = Math.max(2, Math.floor((limit - p.offsetHeight) / line)), tall = beats.map(b => Math.round(b.offsetHeight / line)), show = Math.min(room, Math.max(...tall));
     cell.style.height = Math.ceil(show * line) + "px";
     const out = [];
@@ -280,7 +281,7 @@
   const birdG = make("g", {}, row), bird = make("use", { href: "#art-raven" }, birdG), birdUp = make("use", { href: "#art-raven-b" }, birdG);
   const flown = { on: RAVEN, t: 1, x0: 0, y0: 0, x: 0, y: 0, flip: 1 };
   // where the raven sits on each drawing, before and after its scene
-  const PERCH = /* perch */[[[0,35.4],[0,35.4]],[[1,9.92],[1,9.92]],[[-6.4,17.45],[-6.4,17.45]],[[-7,21.35],[-7,21.35]],[[1.5,22.23],[0,31.35]],[[0,21.12],[0,32.42]],[[0,21.7],[0,21.7]],[[-9,21],[-9,26.5]]]/* /perch */;
+  const PERCH = /* perch */[[[0,35.4],[0,35.4]],[[1,9.92],[1,9.92]],[[-6.4,17.45],[-6.4,17.45]],[[-7,21.35],[-7,21.35]],[[1.5,22.23],[0,31.35]],[[0,21.12],[0,32.42]],[[0,21.7],[0,21.7]],[[-5.5,21],[-5.5,26.5]]]/* /perch */;
   let order = "";
   function sketch(dt) {
     let busy = false;
@@ -295,7 +296,7 @@
       if (off) return;
       d.g.setAttribute("transform", `translate(${x.toFixed(2)} ${(y - Math.max(0, hops[i].x) * 2.2 * q).toFixed(2)}) scale(${(q * (1 - hops[i].x * .02)).toFixed(4)} ${(q * (1 + hops[i].x * .04)).toFixed(4)})`);
       d.g.style.opacity = seen[i] < .995 ? seen[i].toFixed(3) : "";
-      const act = acts[i], b = extra ? span(act, 1.35, 1.6) : 0, m = d.m && extra ? Math.min(span(act, .45, .7), 1 - b) : 0;
+      const act = acts[i], b = extra && t.art !== "books" ? span(act, 1.35, 1.6) : 0, m = d.m && extra ? Math.min(span(act, .45, .7), 1 - b) : 0;
       show(d.b, b); if (d.m) show(d.m, m); show(d.a, 1 - Math.max(b, m) > .5 ? 1 : (1 - Math.max(b, m)) * 2);
     });
     // the raven: hops off, crosses in an arc, lands

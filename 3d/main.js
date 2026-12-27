@@ -35,7 +35,7 @@ function board({ a, b, back, front, thick }) {
   g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("normal", new BufferAttribute(new Float32Array(nor), 3)); g.setAttribute("_look", new BufferAttribute(look4, 4)); g.setIndex(idx);
   return g;
 }
-const table = new Mesh(board(DESK), surface({ floor: true, side: DoubleSide })); table.receiveShadow = true; table.raycast = () => {}; scene.add(table);
+const table = new Mesh(board(DESK), surface({ floor: true, side: DoubleSide })); table.receiveShadow = true; table.raycast = () => {}; table.renderOrder = -5; scene.add(table);
 
 /* ---------- where things touch the desk ---------- */
 
@@ -216,6 +216,7 @@ function draw(st, dt) {
   light.rim.target.position.set(c[0], 14, 0); light.rim.position.set(c[0] + 70, 58, -70);
   const s = light.key.shadow.camera;
   if (Math.abs(s.right - reach) > 2) { s.left = -reach; s.right = reach; s.top = reach * .8; s.bottom = -reach * .8; s.near = 10; s.far = 320; s.updateProjectionMatrix(); }
+  table.material.depthWrite = m === 0;           // on the way to flat the front row sinks below the board; it must not be cut off
   gl.shadowMap.needsUpdate = shared.uFlat.value < 1;
   gl.render(scene, camera);
   return busy;
