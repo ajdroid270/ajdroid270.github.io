@@ -86,7 +86,7 @@ html:not(.js) .stage { display: none; }
 .probe { position: absolute; top: 0; left: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
 .probe.tall { height: 100lvh; }
 .stage, .room { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; }
-.room { z-index: 0; display: block; touch-action: pan-y; }
+.room { z-index: 0; display: block; }
 .stage { z-index: 1; pointer-events: none; }
 .row { width: 100%; height: 100%; display: block; overflow: visible; }
 .shade { fill: #000; opacity: .22; }
@@ -101,7 +101,7 @@ body { -webkit-tap-highlight-color: transparent; }
 .walk .words.on { opacity: 1; transform: none; transition-duration: .45s, .6s; }
 .walk .words.on :is(a, button, h1, h2, p, textarea, input, label, .sheet, .files) { pointer-events: auto; }
 .walk:not(.set) .words { transition: none; }
-.walk main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .walk .words { -webkit-user-select: text; user-select: text; }
+.walk main { touch-action: pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .walk .words { -webkit-user-select: text; user-select: text; }
 
 /* words in the quiet half */
 [data-shape~=side] .words { width: clamp(17rem, 36vw, 32rem); top: calc(50svh + var(--bar) * .5 - 2rem); translate: 0 -50%; gap: 1.1rem; }
