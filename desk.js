@@ -554,6 +554,8 @@
   }
   addEventListener("pointerup", up); addEventListener("pointercancel", up);
   addEventListener("contextmenu", e => { if (hold || opening) e.preventDefault(); });
+  // a finger resting on the scene must not start selecting the nearest words
+  addEventListener("selectstart", e => { const t = e.target.closest ? e.target : e.target.parentElement; if (drag && !(t && t.closest(".words, .bar"))) e.preventDefault(); });
   function tap(x, y) {
     const h = hit(x, y), k = stopAt(S);
     if (!h) return;
@@ -653,7 +655,7 @@
   }
   const same = (a, b) => a.every((x, i) => x.toLowerCase() === b[i].toLowerCase());
   let quiet = true;               // nothing has been touched yet
-  const say = s => { verdict.textContent = s; if (!quiet && !verdict.classList.contains("said")) { verdict.classList.add("said"); if (live && !box.side) relayout(true); } };
+  const say = s => { verdict.textContent = s; if (!quiet && !verdict.classList.contains("said")) { verdict.classList.add("said"); if (live && (!box.side || box.low)) relayout(true); } };
   function tell(n, c) { say(`${n} loaded. Ink on wall ${pal.show(pal.ratio(c[1], c[0]))}, ink on paper ${pal.show(pal.ratio(c[1], c[2]))}.`); }
   function called(n) {
     name = n; $("#current").textContent = n; $(".worn").setAttribute("aria-label", "Themes. Wearing " + n); $("#sheet-name").textContent = n;
@@ -816,7 +818,7 @@
   function fetch3d() {
     if (asked) return;
     asked = true;
-    const s = document.createElement("script"); s.src = "desk3d.js"; s.onerror = () => failed(); document.body.append(s);
+    const s = document.createElement("script"); s.src = "desk3d.js?2"; s.onerror = () => failed(); document.body.append(s);
   }
   function to(f) { flatTo = f; if (!f && !(deep && deep.ready)) { fetch3d(); label(); return; } if (calm.matches) { flat = flatTo; flatness = flat; } label(); wake(); }
   function failed() { asked = false; deep = null; mode.hidden = true; flat = flatTo = flatness = 1; label(); wake(); }
@@ -888,7 +890,7 @@
   if (document.fonts) document.fonts.ready.then(() => relayout(true));
 
   const want = choice(), saving = navigator.connection && navigator.connection.saveData, later = f => { const g = () => (window.requestIdleCallback || setTimeout)(f); if (document.readyState === "complete") g(); else addEventListener("load", g); };
-  later(() => { const s = document.createElement("script"); s.src = "art.js"; s.onload = () => { extra = true; wake(); }; document.body.append(s); });
+  later(() => { const s = document.createElement("script"); s.src = "art.js?2"; s.onload = () => { extra = true; wake(); }; document.body.append(s); });
   // models cannot be read straight from a disk, so there the desk stays flat
   mode.hidden = calm.matches || !/^http/.test(location.protocol) || !able(false);
   if (!mode.hidden && want !== "flat" && (want === "3d" || !saving && able(true))) { flatTo = 0; label(); later(fetch3d); }

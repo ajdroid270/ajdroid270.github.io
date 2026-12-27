@@ -175,7 +175,7 @@ function studio(gl) {
 export function lights(scene, gl, small) {
   scene.environment = studio(gl);
   const key = new DirectionalLight(0xfff1df, 2.6), rim = new DirectionalLight(0xdfeaff, 1.5), fill = new HemisphereLight(0xffffff, 0x8a7a6a, .28);
-  key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); key.shadow.radius = small ? 3 : 5; key.shadow.bias = -.0006; key.shadow.normalBias = .12;
+  key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); key.shadow.radius = small ? 2 : 5; key.shadow.bias = -.0006; key.shadow.normalBias = .12;
   scene.add(key, key.target, rim, rim.target, fill);
   return { key, rim, fill };
 }

@@ -98,6 +98,7 @@ body { -webkit-tap-highlight-color: transparent; }
 .walk .words.on { opacity: 1; transform: none; transition-duration: .45s, .6s; }
 .walk .words.on :is(a, button, h1, h2, p, textarea, input, label, .sheet, .files) { pointer-events: auto; }
 .walk:not(.set) .words { transition: none; }
+.walk main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .walk .words { -webkit-user-select: text; user-select: text; }
 
 /* words in the quiet half */
 [data-shape~=side] .words { width: clamp(17rem, 36vw, 32rem); top: calc(50svh + var(--bar) * .5 - 2rem); translate: 0 -50%; gap: 1.1rem; }
@@ -107,6 +108,7 @@ body { -webkit-tap-highlight-color: transparent; }
 [data-shape~=low] .words { font-size: .94rem; }
 [data-shape~=low] .words { width: 46vw; gap: .5rem; top: calc(50svh + (var(--bar) - 2.75rem) * .5); }
 [data-shape~=low] .hero .words { width: 50vw; }
+.hushed[data-shape~=low] .words { top: calc(50svh + var(--bar) * .5); }
 [data-shape~=low] h1 { font-size: clamp(1.5rem, 8.4svh, 2.2rem); } [data-shape~=low] h2 { font-size: 1.5rem; } [data-shape~=low] h2.long-title { font-size: 1.2rem; }
 [data-shape~=low] .long { display: none; }
 
@@ -168,7 +170,7 @@ body { -webkit-tap-highlight-color: transparent; }
 .trail svg { height: 1.7rem; width: 100%; max-width: 2.6rem; opacity: .62; transition: opacity var(--quick), transform var(--quick) var(--out); }
 .trail a[aria-current] svg, .trail a:hover svg { opacity: 1; transform: translateY(-3px); }
 .walk .trail { position: fixed; z-index: 4; inset: auto 0 0; height: var(--trail); padding: 0 calc(var(--edge) - .4rem); }
-.walk .trail::before { content: ""; position: absolute; z-index: -1; inset: -1.4rem 0 0; background: linear-gradient(transparent, var(--wall) 1.6rem); opacity: .86; pointer-events: none; }
+.walk .trail::before { content: ""; position: absolute; z-index: -1; inset: -.45rem 0 0; background: linear-gradient(transparent, var(--wall) 1.4rem); opacity: .86; pointer-events: none; }
 .walk .trail a { height: var(--trail); padding: 0 .1rem .75rem; position: relative; }
 .walk .trail a::after { content: ""; position: absolute; bottom: .3rem; left: 50%; width: 1.1rem; height: 2px; margin-left: -.55rem; background: var(--accent); transform: scaleX(0); transition: transform .4s var(--out); }
 .walk .trail a[aria-current]::after { transform: none; }
@@ -187,7 +189,7 @@ html:not(.js) .trail ol { flex-wrap: wrap; gap: 1rem; } html:not(.js) .trail li 
 .studio { display: grid; gap: .6rem; min-width: 0; }
 .verdict { color: var(--soft); font-size: .92rem; line-height: 1.35; min-height: 2.7em; }
 /* on a phone one quiet line at a time: what the paint is, until you touch it, then what you did */
-[data-shape=stack] #theme-engine .kind, [data-shape=stack] .verdict:not(.said), [data-shape=stack] #theme-engine .words:has(.said) .beats, [data-shape=stack] #theme-engine .ticks { display: none; }
+:is([data-shape=stack], [data-shape~=low]) #theme-engine .kind, :is([data-shape=stack], [data-shape~=low]) .verdict:not(.said), :is([data-shape=stack], [data-shape~=low]) #theme-engine .words:has(.said) .beats, [data-shape=stack] #theme-engine .ticks, [data-shape~=low] #theme-engine .words:has(.said) .ticks { display: none; }
 [data-shape=stack] #theme-engine .words:has(.studio[data-view=files]) .acts:not(:has(.btn)) { display: contents; }
 .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: .1rem .4rem; }
 .studio .files button { justify-content: flex-start; border-color: transparent; padding: 0 .4rem; gap: .7rem; font-weight: 400; border-radius: .5rem; }

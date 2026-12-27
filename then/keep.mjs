@@ -25,7 +25,7 @@ for (const file of git("ls-tree", "-r", "--name-only", "-z", ref).toString().spl
       .replace("</title>", '</title><meta name="robots" content="noindex">')
       .replace(/(href|src)="\/(?!\/)/g, '$1="./')
       .replace('i.p="/"', 'i.p=""')                                   // the 2021 build asked for its files from the root
-      .replace(/(<script src="desk\.js"><\/script>\s*)?<\/body>/, BACK + "$&");
+      .replace(/(<script src="desk\.js[^"]*"><\/script>\s*)?<\/body>/, BACK + "$&");
     if (file.endsWith(".css")) t = t.replace(/url\(\/static\//g, "url(../");
     if (file === "desk.js") t = t.replace('KEY = "desk"', `KEY = "desk-${name}"`).replace('KEEP = "desk"', `KEEP = "desk-${name}"`);
     data = Buffer.from(t.replace(/\n?(\/\/# sourceMappingURL=.*|\/\*# sourceMappingURL=.*?\*\/)\s*$/, "\n"));
