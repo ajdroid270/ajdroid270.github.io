@@ -440,7 +440,7 @@ h2.long { font-size: 31px; }
 .deep .label b { white-space: nowrap; }
 .hint { font-size: 16px; }
 
-.deep .papers { display: block; padding: 0; }
+.deep .papers { display: block; padding: calc(100lvh - 100svh) 0 0; }   /* nothing peeks in while a browser bar is away */
 .deep .win.win {
   display: block;
   position: relative;
@@ -476,7 +476,11 @@ h2.long { font-size: 31px; }
 .deep .step.step { display: flex !important; justify-content: space-between; gap: 12px; margin: 4px -8px -12px; }
 .step a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
 
-.close.close { min-height: 100vh; min-height: 100lvh; padding: calc(44px + clamp(20px, 3.5vh, 48px)) var(--pad) 0; outline: none; }
+/* The browser's own bars come and go, and the end has to work with and without
+   them: the page is long enough for the tallest window, and the words stay put. */
+.deep body::after { content: ""; display: block; height: calc(100lvh - 100svh); }
+.deep .close.close { position: sticky; top: 0; }
+.close.close { min-height: 100vh; min-height: 100svh; padding: calc(44px + clamp(20px, 3.5vh, 48px)) var(--pad) 0; outline: none; }
 .close h2 { font-size: min(7.4vw, 13vh); line-height: .92; margin-left: -.03em; }
 .close p { max-width: 34em; margin: clamp(16px, 2.6vh, 28px) 0; font-size: clamp(17px, 1.4vw, 24px); }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
@@ -535,6 +539,7 @@ h2.long { font-size: 31px; }
 .deep[data-shape=low] :is(.cta, .close .btn) { align-self: flex-start; min-height: 44px; padding: 6px 16px; font-size: clamp(15px, 4.4vh, 18px); }
 .deep[data-shape=low] :is(.card, .wide .card) { width: min(440px, 52vw); }
 .deep[data-shape=low] .files { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.deep[data-shape=low] .files button { font-size: 14px; letter-spacing: -.01em; }
 .deep[data-shape=low] .step { flex-wrap: wrap; column-gap: 0; }
 .deep[data-shape=low] .bar .long { display: none; }
 .deep[data-shape=low] .close { padding-top: 56px; padding-right: 44%; }
