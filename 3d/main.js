@@ -217,6 +217,7 @@ function draw(st, dt) {
   const s = light.key.shadow.camera;
   if (Math.abs(s.right - reach) > 2) { s.left = -reach; s.right = reach; s.top = reach * .8; s.bottom = -reach * .8; s.near = 10; s.far = 320; s.updateProjectionMatrix(); }
   table.material.depthWrite = m === 0;           // on the way to flat the front row sinks below the board; it must not be cut off
+  fit();
   gl.shadowMap.needsUpdate = shared.uFlat.value < 1;
   gl.render(scene, camera);
   return busy;
@@ -230,11 +231,15 @@ function aimCamera(c, st, D, f, m) {
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
 }
 
-function size(b) {
-  box = b;
-  const cap = Math.sqrt((small ? 1.5e6 : 4.4e6) / (b.w * b.full)), ratio = Math.min(devicePixelRatio || 1, 2, Math.max(1, cap)) * slack;
+// Changing its size wipes the canvas, so that waits for the next picture, and only happens if it must.
+let sized = "";
+function size(b) { box = b; }
+function fit() {
+  const cap = Math.sqrt((small ? 1.5e6 : 4.4e6) / (box.w * box.full)), ratio = Math.min(devicePixelRatio || 1, 2, Math.max(1, cap)) * slack, key = [box.w, box.full, ratio].join();
+  if (key === sized) return;
+  sized = key;
   if (gl.getPixelRatio() !== ratio) gl.setPixelRatio(ratio);
-  gl.setSize(b.w, b.full, false); canvas.style.height = b.full + "px";
+  gl.setSize(box.w, box.full, false); canvas.style.height = box.full + "px";
   shared.uScreen.value.set(canvas.width, canvas.height);
 }
 
