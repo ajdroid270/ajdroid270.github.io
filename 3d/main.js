@@ -179,7 +179,7 @@ function whole(last) {
   }
   // Otherwise: from one end, looking down its length.
   const low = shape === "low", r = low
-    ? { x: box.beside[+last], w: box.w - 14 - box.beside[+last], y: 58, b: box.h - (last ? box.strip : 0) - 14 }
+    ? { x: box.beside[+last], w: box.w - 14 - box.beside[+last], y: 58, b: box.h - 14 }
     : { x: 14, w: box.w - 28, y: last ? box.said + 12 : box.hero + 10, b: box.h - box.strip - 12 };
   r.y = Math.min(r.y, r.b - 76);
   const flat = span(r.w / (r.b - r.y), 1, 4.4);      // the shorter the space, the more from the front
@@ -516,7 +516,8 @@ function page(k) {
   const said = span(S, END - .2, END - .04);       // not on top of things still going past
   endText.style.opacity = said;
   endText.style.pointerEvents = said < .5 ? "none" : "";
-  root.classList.toggle("walking", fade < .5 || shape === "phone" || shape === "mid");
+  // a low window has no room for the icons beside its first and last words
+  root.classList.toggle("walking", shape === "low" ? fade < .5 && said < .5 : fade < .5 || shape === "phone" || shape === "mid");
   marker.style.transform = `translateX(${clamp((S - 2.5) / 2, -.5, N - .5) * 100}%)`;
   marker.style.opacity = S < 1.6 || S > END - .4 ? 0 : 1;
   if (k !== shown) {

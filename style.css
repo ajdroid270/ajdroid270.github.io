@@ -409,7 +409,8 @@ h2.long { font-size: 31px; }
 /* ---------- 3D: a page that scrolls, with the scene standing behind it ---------- */
 
 /* desk3d.js decides what kind of window this is and says so in data-shape: wide,
-   mid, phone or low (wider than tall, and not tall). Nothing here asks again. */
+   mid, phone or low (wider than tall, and not tall). The media queries below only
+   tune sizes inside a shape, they never pick one. */
 .deep { overflow-anchor: none; background: var(--wall); }
 .deep .deep-only { display: revert !important; }
 .deep .btn.deep-only { display: inline-block !important; }
@@ -546,6 +547,10 @@ h2.long { font-size: 31px; }
 .deep[data-shape=low] .close h2 { font-size: min(4.9vw, 11.5vh); }
 .deep[data-shape=low] .close p { margin: clamp(6px, 2vh, 14px) 0; font-size: clamp(14px, 4.4vh, 18px); line-height: 1.36; }
 .deep[data-shape=low] .ways { gap: 6px 14px; }
+@media (max-height: 280px) {
+  .deep[data-shape=low] .hero { padding-top: 5px; gap: 5px; }
+  .deep[data-shape=low] .intro { gap: 5px; }
+}
 @media (max-width: 660px) {
   .deep[data-shape=low] .ways .btn { order: 1; }       /* two short ones on the first line */
 }

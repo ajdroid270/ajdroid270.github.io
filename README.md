@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript, plus one built file for the 3D. No tracking, not
 - `desk3d.js`: the 3D desk, built from `3d/`. It loads after the page does. Without WebGL, or with reduced motion on, you get the flat desk instead. The button in the top bar switches between the two.
 - `404.html`: stands alone, because it can be served from any path.
 
-In the 3D, the scroll position decides where everything comes to rest. The raven, the boats, the scenes and the camera get there in their own time, facing the way they go. `desk3d.js` also decides what shape the window is and writes it to `data-shape`; `style.css` only reads it.
+In the 3D, the scroll position decides where everything comes to rest. The raven, the boats, the scenes and the camera get there in their own time, facing the way they go. `desk3d.js` also decides what shape the window is and writes it to `data-shape`; `style.css` reads the shape from there.
 
 To change the 3D, edit `3d/` and rebuild. Commit `desk3d.js` too, because GitHub Pages serves it as it is.
 
