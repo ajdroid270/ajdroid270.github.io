@@ -1,6 +1,7 @@
 // The eight things. Sizes and silhouettes follow the drawings in index.html.
 // Each has set(a, near): a is how far its scene has played (0 to 1), near is how
-// far the camera has come on its way in. Same numbers in, same pose out.
+// far the camera has come on its way in. Same numbers in, same pose out, except
+// for what sails: that takes its own time, and says so by returning true.
 import { BoxGeometry, BufferGeometry, BufferAttribute, CircleGeometry, Group, TorusGeometry, Vector3 } from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import {
@@ -216,9 +217,9 @@ export function raven() {
   return {
     root, body, neck,
     // open: 0 perched, 1 flying. flap: where in the beat. look: head turn and nod. blink 0..1
-    pose({ open = 0, flap = 0, yaw = 0, look = 0, nod = 0, blink = 0, crouch = 0 }) {
+    pose({ open = 0, flap = 0, yaw = 0, look = 0, nod = 0, blink = 0, crouch = 0, climb = 0, bank = 0 }) {
       root.rotation.y = yaw;
-      body.rotation.z = .62 * open - .12 * crouch;
+      body.rotation.set(bank, 0, (.62 - .4 * climb) * open - .12 * crouch);
       body.position.y = -14 * crouch + 8 * open;
       neck.rotation.set(0, look, nod - .55 * open);
       const tuck = mix(1, .5, open) * (1 - .2 * crouch), hip = 62 * (1 - tuck) * open;
@@ -391,24 +392,43 @@ export function island() {
   const boats = [first, 1, 2, 3].map(q => { if (q === first) return first; const m = first.clone(); root.add(m); return m; });
   // angle on the water, how many times round, how much it wanders off
   const route = [[1.35, 0, .35, 1], [-2.3, 1, .8, .74], [2.7, -1, 1.1, .74], [-1.2, 1, .6, .74]];
+  const at = (i, a) => {
+    const [begin, round, stray] = route[i], slot = [.98, -.72, .42, -.14][i];
+    const e = ease(a), th = mix(begin, slot + round * 2 * PI, e), w = Math.sin(a * PI) * stray;
+    return [th + w * Math.sin(a * 9 + i), 111 + 9 * Math.sin(a * 13 + i * 2) * Math.sin(a * PI)];
+  };
+  const spot = (i, a) => { const [t, r] = at(i, clamp(a)); return [Math.sin(t) * r, Math.cos(t) * r]; };
+  // the way the bows point when it sails from here, on with the scene or back again
+  const course = (i, a, way) => { const p = spot(i, a), q = spot(i, a + .012 * way); return Math.atan2(p[1] - q[1], q[0] - p[0]); };
+  const near = a => a - 2 * PI * Math.round(a / (2 * PI));
+  // at anchor: scattered before they are called, in line after, and in between the way they were going
+  const anchor = (i, a) => a < .02 ? [-.1, .5, -.5, .3][i] : a > .98 ? at(i, a)[0] : course(i, a, 1);
+  const crew = boats.map(() => ({ a: 0, yaw: 0 }));
+  let fresh = true;
   return {
     root, w: W, h: H, tall: 296, perch: [root, -20, 206, 0], sun,
-    set(a) {
-      const line = ease(a);
+    reset() { fresh = true; },
+    // A boat turns first and sails second: it only makes way once its bows point there.
+    set(a, _, { dt = 0 } = {}) {
+      const jump = fresh || !dt;
+      let busy = false;
+      if (dt) fresh = false;
       boats.forEach((m, i) => {
-        const [from, round, stray, size] = route[i], slot = [.98, -.72, .42, -.14][i];
-        const at = t => {
-          const e = ease(t), th = mix(from, slot + round * 2 * PI, e), w = Math.sin(t * PI) * stray;
-          return [th + w * Math.sin(t * 9 + i), 111 + 9 * Math.sin(t * 13 + i * 2) * Math.sin(t * PI)];
-        };
-        const [t, r] = at(a), [t2] = at(Math.min(1, a + .004)), [t0] = at(Math.max(0, a - .004));
-        m.position.set(Math.sin(t) * r, 33 + 1.5 * Math.sin(a * 30 + i * 2) * Math.sin(a * PI), Math.cos(t) * r);
-        // bows follow the course, then all agree
-        const back = clamp((t2 - t0) * -60, -1, 1) * (1 - line);
-        const moored = 1 - ease(span(a, 0, .12));
-        m.rotation.set(0, mix(t + (back > 0 ? back * PI : 0), [-.1, .5, -.5, .3][i], moored), .07 * Math.sin(a * 26 + i) * Math.sin(a * PI));
-        m.scale.setScalar(mix(size, .74, line));
+        const c = crew[i], left = a - c.a, way = Math.sign(left);
+        if (jump) { c.a = a; c.yaw = anchor(i, a); }
+        else {
+          const off = near((way ? course(i, c.a, way) : anchor(i, a)) - c.yaw);
+          c.yaw += clamp(off * (1 - Math.exp(-dt * 8)), -4.5 * dt, 4.5 * dt);
+          if (way) { const go = dt / 1.7 * clamp((Math.cos(off) - .6) / .3); c.a = Math.abs(left) <= go ? a : c.a + way * go; }
+          else if (Math.abs(off) < .003) c.yaw += off;
+          if (way || Math.abs(off) >= .003) busy = true;
+        }
+        const s = Math.sin(c.a * PI), [x, z] = spot(i, c.a);
+        m.position.set(x, 33 + 1.5 * Math.sin(c.a * 30 + i * 2) * s, z);
+        m.rotation.set(0, c.yaw, .07 * Math.sin(c.a * 26 + i) * s);
+        m.scale.setScalar(mix(route[i][3], .74, ease(c.a)));
       });
+      return busy;
     }
   };
 }

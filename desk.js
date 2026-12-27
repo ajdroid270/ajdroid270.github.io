@@ -58,6 +58,7 @@
     remember(id);
     openers[id] = from || $('.thing[href="#' + id + '"]');
     win.classList.add("on");
+    if (win.contains(editor)) fit();
     raise(win);
     if (fresh) {
       win.scrollTop = 0;
@@ -230,6 +231,19 @@
   var editor = $("#theme-file"), verdict = $("#verdict"), files = $("#files"), current = $("#current");
   var good = "wallpaper-2021.json", timer, worn = FILES[good], deep = null;
 
+  // The box is always as tall as its text. A box that scrolls inside a page that
+  // scrolls swallows the swipe that lands on it.
+  function fit() {
+    editor.style.height = "auto";
+    if (editor.scrollHeight) editor.style.height = editor.scrollHeight + editor.offsetHeight - editor.clientHeight + 1 + "px";
+    else editor.style.height = "";
+  }
+  new ResizeObserver(function (all) {
+    var w = all[0].contentRect.width;
+    if (w !== fit.w) { fit.w = w; fit(); }
+  }).observe(editor);
+  if (document.fonts) document.fonts.ready.then(fit);
+
   function write(c) {
     return "{\n" + KEYS.map(function (k, i) { return '  "' + k + '": "' + c[i] + '"'; }).join(",\n") + "\n}";
   }
@@ -296,6 +310,7 @@
     b.addEventListener("click", function () {
       clearTimeout(timer);
       editor.value = write(FILES[name]);
+      fit();
       load(name, editor.value);
       if (!isDeep()) verdict.scrollIntoView({ block: "nearest" });
     });
@@ -303,6 +318,7 @@
   });
   editor.value = write(FILES[good]);
   editor.addEventListener("input", function () {
+    fit();
     clearTimeout(timer);
     timer = setTimeout(function () { load("yours.json", editor.value); }, 500);
   });
@@ -353,7 +369,7 @@
   }
   var desk = window.desk = {
     longest: "This raven is watching too. You have opened " + list(things.filter(function (t) { return t.id !== "muninn"; }).map(name)) + ". Dropped so far: the mask.",
-    things: things, remember: remember, golem: golem,
+    things: things, fit: fit, remember: remember, golem: golem,
     dropped: function () { return dropped().map(function (t) { return t.id; }); },
     arrived: function (d) { deep = d; deep.wear(worn); if (waiting && !calm.matches) goDeep(); },
     ready: function () { mode.hidden = calm.matches; },

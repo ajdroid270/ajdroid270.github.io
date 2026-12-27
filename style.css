@@ -303,13 +303,14 @@ h2.long { font-size: 31px; }
 .editor { display: grid; gap: 6px; font-size: 15px; }
 .editor textarea {
   width: 100%;
-  height: 11.4em;
+  min-height: 11.4em;
+  overflow: hidden;       /* desk.js keeps it as tall as its text, so there is nothing to scroll */
   padding: 12px 14px;
   border: 2px solid var(--ink);
   border-radius: 0;
   background: var(--paper);
   font: 16px/1.45 ui-monospace, Menlo, Consolas, monospace;
-  resize: vertical;
+  resize: none;
 }
 .verdict { min-height: 3em; }
 
@@ -407,12 +408,18 @@ h2.long { font-size: 31px; }
 
 /* ---------- 3D: a page that scrolls, with the scene standing behind it ---------- */
 
-.deep { scroll-behavior: smooth; overflow-anchor: none; background: var(--wall); }
+/* desk3d.js decides what kind of window this is and says so in data-shape: wide,
+   mid, phone or low (wider than tall, and not tall). Nothing here asks again. */
+.deep { overflow-anchor: none; background: var(--wall); }
 .deep .deep-only { display: revert !important; }
 .deep .btn.deep-only { display: inline-block !important; }
 .deep .flat-only, .deep .deep-only[hidden], .deep .btn[hidden] { display: none !important; }
 .deep body { touch-action: pan-y pinch-zoom; cursor: grab; }
 .deep.held body, .deep.held a { cursor: grabbing; }
+/* on the way somewhere the words step aside, and come back with the thing they are about */
+.deep .room-main, .deep .win, .deep .close { transition: opacity .22s; }
+.deep.flying :is(.room-main, .win, .close):not(.near) { opacity: 0 !important; }
+.deep.flying :is(.room-main, .win, .close):not(.near) * { pointer-events: none !important; }
 .deep.held { user-select: none; -webkit-user-select: none; }
 .probe { position: absolute; width: 0; height: 100vh; height: 100svh; visibility: hidden; }
 .stage {
@@ -469,7 +476,7 @@ h2.long { font-size: 31px; }
 .deep .step.step { display: flex !important; justify-content: space-between; gap: 12px; margin: 4px -8px -12px; }
 .step a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
 
-.close.close { min-height: 100vh; min-height: 100svh; padding: calc(44px + clamp(20px, 3.5vh, 48px)) var(--pad) 0; outline: none; }
+.close.close { min-height: 100vh; min-height: 100lvh; padding: calc(44px + clamp(20px, 3.5vh, 48px)) var(--pad) 0; outline: none; }
 .close h2 { font-size: min(7.4vw, 13vh); line-height: .92; margin-left: -.03em; }
 .close p { max-width: 34em; margin: clamp(16px, 2.6vh, 28px) 0; font-size: clamp(17px, 1.4vw, 24px); }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
@@ -489,49 +496,57 @@ h2.long { font-size: 31px; }
 .trail a:focus-visible { outline: 3px solid var(--paper); outline-offset: -4px; }
 .trail i { position: absolute; left: max(0px, (100% - 720px) / 2); bottom: calc(4px + env(safe-area-inset-bottom)); width: min(12.5%, 90px); height: 3px; background: linear-gradient(var(--paper), var(--paper)) center / 36px 3px no-repeat; pointer-events: none; }
 
-@media (max-width: 899px) {
-  /* no room for eight labels: the pictures below and the bar do that job */
-  .deep .room { min-height: 100vh; min-height: 100svh; }
-  .deep .desk { position: absolute; bottom: 60px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .deep .hero { flex: none; padding-block: 24px 0; gap: 16px; }
-}
-@media (max-width: 760px) and (min-height: 521px), (max-width: 599px) {
-  .deep .win.win { margin: 0 0 14vh; }
-  .deep .card, .deep .wide .card { width: 100%; clip-path: polygon(0 7px, 100% 0, 100% 100%, 0 100%); }
-  .deep .body { padding: 20px 20px 18px; }
-  .close h2 { font-size: 13vw; }
-  .ways { gap: 10px 20px; }
-}
+/* no room for eight labels: the pictures and the bar do that job */
+.deep:is([data-shape=mid], [data-shape=phone], [data-shape=low]) .room { min-height: 100vh; min-height: 100svh; }
+.deep:is([data-shape=mid], [data-shape=phone], [data-shape=low]) .desk { position: absolute; bottom: 60px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.deep:is([data-shape=mid], [data-shape=phone]) .hero { flex: none; padding-block: 24px 0; gap: 16px; }
+
+.deep[data-shape=phone] .win.win { margin: 0 0 14vh; }
+.deep[data-shape=phone] :is(.card, .wide .card) { width: 100%; clip-path: polygon(0 7px, 100% 0, 100% 100%, 0 100%); }
+.deep[data-shape=phone] .body { padding: 20px 20px 18px; }
+.deep[data-shape=phone] .close h2 { font-size: 13vw; }
+.deep[data-shape=phone] .ways { gap: 10px 20px; }
+
 /* same height asleep or awake, with or without something dropped */
 .deep #asleep { min-height: 3em; }
 .deep .card .btn[hidden] { display: inline-block !important; visibility: hidden; }
-@media (min-width: 900px) {
-  /* the desk has to fit the first screen, labels and all */
-  .deep .room { height: 100vh; height: 100svh; min-height: 560px; }
-  .deep .hero { gap: clamp(10px, 2.6vh, 28px); padding-block: clamp(10px, 2vh, 28px); min-height: 0; }
-  .deep h1 { font-size: min(8.5vw, 15.5vh); }
-}
-@media (min-width: 900px) and (max-width: 1180px) and (min-height: 700px) {
-  .deep h1 { font-size: min(10.6vw, 14vh); }
+
+/* the desk has to fit the first screen, labels and all */
+.deep[data-shape=wide] .room { height: 100vh; height: 100svh; min-height: 0; }
+.deep[data-shape=wide] .hero { gap: clamp(10px, 2.6vh, 28px); padding-block: clamp(10px, 2vh, 28px); min-height: 0; }
+.deep[data-shape=wide] h1 { font-size: min(8.5vw, 15.5vh); }
+@media (max-width: 1180px) and (min-height: 700px) {
+  .deep[data-shape=wide] h1 { font-size: min(10.6vw, 14vh); }
 }
 /* laptop windows: shrink the headline before the labels fall off the screen */
-@media (min-width: 900px) and (max-height: 800px), (min-width: 1500px) and (max-height: 880px) {
-  .deep h1 { font-size: min(8.5vw, 11.8vh); }
+@media (max-height: 800px), (min-width: 1500px) and (max-height: 880px) {
+  .deep[data-shape=wide] h1 { font-size: min(8.5vw, 11.8vh); }
 }
-@media (min-width: 900px) and (max-height: 720px) {
+@media (max-height: 720px) {
   .deep .hint { display: none !important; }
 }
-/* phones on their side */
-@media (min-width: 600px) and (max-width: 899px) and (max-height: 520px) {
-  .deep .hero { gap: 10px; padding-top: 10px; }
-  .deep h1 { font-size: min(8.5vw, 13.5vh); }
-  .deep .intro { flex-direction: row; align-items: center; gap: 24px; }
-  .deep .intro p { font-size: 15px; }
-  .deep .card, .deep .wide .card { width: min(440px, 52vw); }
-  .close.close { padding-top: 54px; }
-  .close h2 { font-size: 12vh; }
-  .close p { margin: 8px 0 10px; font-size: 16px; }
-  .deep .hint { display: none !important; }
+
+/* low: words on the left, the desk on the right, on arrival and at the end */
+.deep[data-shape=low] .hero { flex: none; width: 56%; min-height: 0; padding: 12px 0 0 var(--pad); gap: clamp(8px, 2.4vh, 16px); }
+.deep[data-shape=low] h1 { font-size: min(5.1vw, 11.5vh); line-height: .95; }
+.deep[data-shape=low] h1 span { display: inline; }
+.deep[data-shape=low] .intro { flex-direction: column; align-items: flex-start; gap: clamp(8px, 2.6vh, 18px); }
+.deep[data-shape=low] .intro p { font-size: clamp(14px, 4.4vh, 18px); line-height: 1.36; }
+.deep[data-shape=low] :is(.cta, .close .btn) { align-self: flex-start; min-height: 44px; padding: 6px 16px; font-size: clamp(15px, 4.4vh, 18px); }
+.deep[data-shape=low] :is(.card, .wide .card) { width: min(440px, 52vw); }
+.deep[data-shape=low] .files { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.deep[data-shape=low] .step { flex-wrap: wrap; column-gap: 0; }
+.deep[data-shape=low] .bar .long { display: none; }
+.deep[data-shape=low] .close { padding-top: 56px; padding-right: 44%; }
+.deep[data-shape=low] .close h2 { font-size: min(4.9vw, 11.5vh); }
+.deep[data-shape=low] .close p { margin: clamp(6px, 2vh, 14px) 0; font-size: clamp(14px, 4.4vh, 18px); line-height: 1.36; }
+.deep[data-shape=low] .ways { gap: 6px 14px; }
+@media (max-width: 660px) {
+  .deep[data-shape=low] .ways .btn { order: 1; }       /* two short ones on the first line */
+}
+@media (max-height: 600px) {
+  .deep[data-shape=phone] .close { padding-top: 56px; }
+  .deep[data-shape=phone] .close :is(.cta, .btn) { min-height: 44px; padding-block: 6px; }
 }
 @media (max-width: 480px) {
   .deep .hint span { display: none; }
