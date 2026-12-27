@@ -185,6 +185,8 @@ body { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1080px) { [data-shape=side] .trail span { position: static; width: auto; height: auto; clip-path: none; font-size: .86rem; color: var(--soft); line-height: 1.15; overflow: hidden; } [data-shape=side] .trail b { font-weight: 400; } [data-shape=side] .trail i { display: none; } [data-shape=side] .trail a[aria-current] span { color: var(--ink); } }
 html:not(.js) .trail ol { flex-wrap: wrap; gap: 1rem; } html:not(.js) .trail li { flex: 1 1 14rem; } html:not(.js) .trail i { font-style: normal; color: var(--soft); }
 .hushed .trail { display: none; }
+/* on a phone the words and icons keep a layer of their own, which spares it some drawing */
+@media (pointer: coarse) { .walk .trail, .walk .trail svg, .walk .words { will-change: transform, opacity; } }
 .typing .bar { display: none; } .typing { --bar: 0px; }
 
 /* ---------- the paint studio ---------- */
