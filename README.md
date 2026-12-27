@@ -2,24 +2,34 @@
 
 My site: <https://ajdroid270.github.io>. A desk with things on it. Scroll and you walk along it. I started it in 2021 and finished it now.
 
-Plain HTML, CSS and JavaScript, plus one built file for the 3D. No tracking, nothing loaded from anywhere else. Open `index.html` and it runs.
+Plain HTML, CSS and JavaScript, plus one built file for the 3D. No tracking, nothing loaded from anywhere else. Open `index.html` and it runs, flat; the 3D needs a web server, because browsers do not read models from a disk.
 
 - `index.html`: all the words and all the drawings. It reads fine with JavaScript off.
 - `style.css`: the look. A theme is five colours.
-- `desk.js`: windows, themes, the raven's memory and the golem.
-- `desk3d.js`: the 3D desk, built from `3d/`. It loads after the page does. Without WebGL, or with reduced motion on, you get the flat desk instead. The button in the top bar switches between the two.
+- `palette.js`: themes, the contrast rule, and the sums behind the Random button. No page in it.
+- `desk.js`: the walk. Where the camera stands, how big things are (in centimetres, one table), the words, the paint, the raven's memory, and the flat desk.
+- `desk3d.js`: the room, built from `3d/`. It loads after the page does. Without WebGL, or with reduced motion on, you get the flat desk instead. The button in the top bar presses one into the other.
+- `models/`: the things, one file each. `art.js`: the second act of the drawings.
 - `404.html`: stands alone, because it can be served from any path.
 
-In the 3D, the scroll position decides where everything comes to rest. The raven, the boats, the scenes and the camera get there in their own time, facing the way they go. `desk3d.js` also decides what shape the window is and writes it to `data-shape`; `style.css` reads the shape from there.
+## A new theme
 
-To change the 3D, edit `3d/` and rebuild. Commit `desk3d.js` too, because GitHub Pages serves it as it is.
+Add a line to `FILES` in `palette.js`:
+
+```js
+"first-frost.json": ["#101418", "#f0e8d8", "#1c2228", "#88b0a0", "#705848"],
+```
+
+Wall, ink, paper, accent, second. A suggestion that comes in as an issue has its line ready to copy. If the text contrast is under 4.5:1, the page refuses to wear it.
+
+## The 3D
+
+Edit `3d/` and rebuild. Commit `desk3d.js` too, because GitHub Pages serves it as it is.
 
 ```sh
 cd 3d && npm ci && npm run build
 ```
 
-To add a theme, add a line to `FILES` in `desk.js`. If its text contrast is under 4.5:1, the page refuses to wear it.
+The models are made by `3d/forge/`: my own are sculpted in code, the found ones are cut down there, and everything gets the same materials. `node forge/make.mjs mask` makes one again (the ones with found parts need those files in `FOUND`). After changing a model, `node forge/flat.mjs` draws the flat desk again from the new shape.
 
-Fonts: [Rakkas](https://github.com/google/fonts/tree/main/ofl/rakkas) and [Familjen Grotesk](https://github.com/google/fonts/tree/main/ofl/familjengrotesk), cut down to Latin. Both are under the SIL Open Font License; the licences are in `fonts/`.
-
-The 3D uses [three.js](https://github.com/mrdoob/three.js), under the MIT licence in `3d/LICENSE-three`. The models are code. There are no model files.
+Who made what I did not make is in [CREDITS.md](CREDITS.md).

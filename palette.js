@@ -124,10 +124,10 @@
     { n: "night", p: 5, wall: [.19, .235, .006, .024], paper: .055, ink: [.9, .02], accent: [.72, .81, .08, .125], second: [.5, .62, .03, .07] },
     { n: "dusk", p: 4, wall: [.24, .3, .02, .045], paper: .055, ink: [.91, .022], accent: [.73, .82, .085, .13], second: [.55, .66, .035, .075] },
     { n: "fog", p: 3, wall: [.84, .9, .006, .022], paper: .05, ink: [.27, .025], accent: [.5, .6, .09, .135], second: [.5, .62, .03, .07] },
-    { n: "linen", p: 3, wall: [.88, .925, .012, .028], paper: .04, ink: [.26, .025], accent: [.48, .58, .1, .145], second: [.5, .62, .035, .07] }
+    { n: "linen", p: 3, wall: [.885, .925, .01, .022], paper: .04, ink: [.26, .025], accent: [.48, .58, .1, .145], second: [.5, .62, .035, .07] }
   ];
   // Hues people hang on walls, more often than the ones they do not.
-  var ROOMS = { dark: [[255, 26, 4], [215, 22, 3], [160, 18, 3], [60, 18, 2], [18, 12, 2], [300, 14, 1]], pale: [[85, 16, 5], [60, 12, 2], [210, 24, 3], [150, 16, 2], [250, 18, 2]] };
+  var ROOMS = { dark: [[255, 26, 4], [215, 22, 3], [160, 18, 3], [60, 18, 2], [18, 12, 2], [300, 14, 1]], pale: [[85, 16, 6], [62, 10, 2], [205, 22, 3], [145, 14, 2]] };
   var HARMONIES = [["analogous", 3, 38, -34], ["complementary", 4, 180, 150], ["split", 3, 154, 206], ["triad", 2, 122, 238], ["one hue", 2, 10, 24]];
   function pick(list, weight, r) { var sum = list.reduce(function (a, x) { return a + x[weight]; }, 0), at = r() * sum; for (var i = 0; i < list.length; i++) { at -= list[i][weight]; if (at <= 0) return list[i]; } return list[0]; }
   var bend = function (h) {                                  // olive drab and highlighter green do nobody any favours
@@ -136,15 +136,17 @@
     if (h > 285 && h < 345) return h < 312 ? mix(268, 284, (h - 285) / 27) : mix(346, 360, (h - 312) / 33);
     return h;
   };
+  // The one that speaks: lamplight, clay and verdigris do; bubble gum and lavender do not.
+  var speak = function (h) { h = bend(h); return h >= 262 || h < 24 ? mix(26, 58, ((h + 98) % 360) / 122) : h > 200 && h < 262 ? mix(196, 232, (h - 200) / 62) : h; };
   function random(seed) {
     var r = dice(seed), m = pick(MOODS, "p", r), dark = m.wall[0] < .5, room = pick(dark ? ROOMS.dark : ROOMS.pale, 2, r), har = pick(HARMONIES, 1, r);
     var H = (room[0] + (r() * 2 - 1) * room[1] + 360) % 360, way = r() < .5 ? 1 : -1, wob = function () { return (r() * 2 - 1) * 9; };
     var wall = hex(mix(m.wall[0], m.wall[1], r()), mix(m.wall[2], m.wall[3], r()), H), w = lch(wall);
     var paper = hex(w[0] + m.paper, w[1] * (dark ? 1.05 : .6), H);
-    var ah = bend(H + way * har[2] + wob()), sh = bend(H + way * har[3] + wob());
+    var ah = speak(H + way * har[2] + wob()), sh = bend(H + way * har[3] + wob());
     // in a dark room a warm accent reads as lamplight; cold ones are kept for some of the time
     if (dark && (ah > 170 && ah < 300) && r() < .7) { var q = ah; ah = bend(40 + r() * 45); sh = q; }
-    var warm = ah > 40 && ah < 100 ? .02 : 0, A = m.accent, B = m.second;
+    var warm = ah > 50 && ah < 100 ? .02 : ah < 45 ? -.05 : 0, A = m.accent, B = m.second;
     var accent = hex(mix(A[0], A[1], r()) + (dark ? warm : -warm), mix(A[2], A[3], r()), ah), second = hex(mix(B[0], B[1], r()), mix(B[2], B[3], r()), sh);
     // two colours that nearly match look like a mistake
     if (Math.abs(((ah - sh) % 360 + 540) % 360 - 180) < 22) second = hex(lch(second)[0] - .06, .02, sh);

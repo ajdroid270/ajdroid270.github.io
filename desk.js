@@ -625,7 +625,7 @@
       const lift = night && (k === "dark" || k === "gloss") ? 3 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
       s.setProperty("--t-" + k, two(1)); s.setProperty("--d-" + k, two(.56));      // black things on a black wall need a little more
     }
-    const soft = pal.blend(t.ink, t.wall, .26);
+    const soft = pal.blend(t.ink, t.wall, night ? .26 : .1);
     s.setProperty("--soft", Math.min(pal.ratio(soft, t.wall), pal.ratio(soft, t.paper)) >= 4.6 ? soft : t.ink);
     s.setProperty("--on", pal.on(tone.paint, c)); s.setProperty("--paint", tone.paint);
     s.setProperty("--line", pal.blend(t.wall, t.ink, night ? .2 : .24));

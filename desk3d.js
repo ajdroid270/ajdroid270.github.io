@@ -4412,7 +4412,7 @@ vec3 air(float k) {
         gGrain = grainAt(q, normalize(vOwnN)) * .6 + grainAt(q * 3.7, normalize(vOwnN)) * .4;
       #endif
       #ifdef FLOOR
-        diffuseColor.rgb = gTone * mix(.42, 1.5, gGrain);
+        diffuseColor.rgb = gTone * mix(uNight > .5 ? .42 : .9, uNight > .5 ? 1.5 : 1.06, gGrain);
       #else
         diffuseColor.rgb = gTone * (1. + (gGrain - .5) * .42 * gSurface.z);
       #endif`).replace("#include <roughnessmap_fragment>","float roughnessFactor = clamp(gSurface.x + (gGrain - .5) * .5 * gSurface.z, .06, 1.);").replace("#include <metalnessmap_fragment>","float metalnessFactor = gSurface.y;").replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
@@ -4423,10 +4423,14 @@ vec3 air(float k) {
       reflectedLight.directDiffuse *= mix(1., open, .45); reflectedLight.directSpecular *= smoothstep(.1, .6, open);
       vec2 fromLamp = (vAt.xz - uLamp.xy) / uLamp.zw; float pool = exp(-dot(fromLamp, fromLamp));
       #ifdef FLOOR
-        reflectedLight.directSpecular *= .55 * pool; reflectedLight.directDiffuse *= mix(.04, 2.1, pool * pool); reflectedLight.indirectDiffuse *= mix(.35, 1., pool); reflectedLight.indirectSpecular *= mix(.2, .7, pool);
+        reflectedLight.directSpecular *= .55 * pool; reflectedLight.directDiffuse *= uNight > .5 ? mix(.04, 2.1, pool * pool) : mix(.92, 1.1, pool); reflectedLight.indirectDiffuse *= uNight > .5 ? mix(.35, 1., pool) : 1.; reflectedLight.indirectSpecular *= mix(.2, .7, pool);
       #else
-        reflectedLight.directDiffuse *= mix(.3, 1.08, pool); reflectedLight.directSpecular *= mix(.35, 1., pool);
-      #endif`).replace("#include <emissivemap_fragment>","totalEmissiveRadiance = gTone * gSurface.w * .62;").replace("#include <dithering_fragment>",`
+        reflectedLight.directDiffuse *= mix(uNight > .5 ? .3 : .85, 1.08, pool); reflectedLight.directSpecular *= mix(.35, 1., pool) * (vRole == 6 ? .35 : 1.);
+      #endif`).replace("#include <emissivemap_fragment>","totalEmissiveRadiance = gTone * gSurface.w * .62;").replace("#include <opaque_fragment>",`
+      #ifdef FLOOR
+        if (uNight < .5) outgoingLight = max(outgoingLight, gTone * mix(.9, 0., smoothstep(.6, .98, vOwnN.y)));
+      #endif
+      #include <opaque_fragment>`).replace("#include <dithering_fragment>",`
       #ifndef FLOOR
       if (uFlat > 0.) {                                 // what is left when the light goes out: two tones each, as in the drawings
         float n = dot(normalize(vFlatN()), normalize(vec3(-.5, .72, .62)));
