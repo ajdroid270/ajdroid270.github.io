@@ -50,8 +50,8 @@
   // Before the walk and after it they stand together, as for a photograph: x and z from the
   // middle of the group. One order for a wide window, one for a narrow one.
   const GROUP = {
-    wide: [[-47, 8], [-20, 22], [9, 21], [21, -15], [-24, -18], [36, 23], [54, 21], [57, -16]],
-    tall: [[-35, 4], [-18, 25], [5, 25], [17, -17], [-17, -19], [24, 22], [58, 16], [46, -14]]
+    wide: [[-52, 12], [-24, 23], [4, 22], [-17, -16], [19, -18], [30, 23], [49, 21], [55, -16]],
+    tall: [[-39, 12], [-15, 26], [8, 25], [-12, -15], [22, -19], [27, 23], [59, 18], [51, -14]]
   };
 
   const stops = $$(".stop"), hero = $("#top"), endText = $("#end"), N = stops.length, END = 2 * N + 2;
@@ -622,7 +622,7 @@
     pal.KEYS.forEach(k => s.setProperty("--" + k, t[k]));
     // the drawings have two tones of everything, like the room when its light is out
     for (const k in tone) if (typeof tone[k] === "string") {
-      const lift = night && (k === "dark" || k === "gloss") ? 3 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
+      const lift = night && (k === "dark" || k === "gloss") ? 5 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
       s.setProperty("--t-" + k, two(1)); s.setProperty("--d-" + k, two(.56));      // black things on a black wall need a little more
     }
     const soft = pal.blend(t.ink, t.wall, night ? .26 : .1);

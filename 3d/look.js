@@ -132,7 +132,7 @@ export function surface({ floor = false, side = 0 } = {}) {
       #ifndef FLOOR
       if (uFlat > 0.) {                                 // what is left when the light goes out: two tones each, as in the drawings
         float n = dot(normalize(vFlatN()), normalize(vec3(-.5, .72, .62)));
-        gTone *= 1. + 2. * gDark * uNight;
+        gTone *= 1. + 4. * gDark * uNight;
         vec3 two = mix(gTone * .56, gTone, step(.22, n * mix(1., vLook.x, .5)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(two, 1.)).rgb, uFlat);
       }

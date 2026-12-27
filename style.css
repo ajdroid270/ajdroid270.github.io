@@ -4,7 +4,7 @@
 :root {
   --wall: #16181c; --ink: #ece4d6; --paper: #22262b; --accent: #d3a35c; --second: #5f7f86;
   --soft: #b3aea5; --paint: #d3a35c; --on: #16181c; --line: #3d3e40;
-  --t-pale: #ece4d6; --d-pale: #b6b0a5; --t-dark: #2b2e34; --d-dark: #1f2126; --t-metal: #e0b069; --d-metal: #ad874f; --t-cloth: #5f7f86; --d-cloth: #486166; --t-stone: #676563; --d-stone: #4e4c4b; --t-clay: #ae8a6a; --d-clay: #866950; --t-wood: #43392c; --d-wood: #322a20; --t-paper: #f3ebdd; --d-paper: #bcb6ab; --t-ink: #16181c; --d-ink: #0e1013; --t-paint: #d3a35c; --d-paint: #a37d45; --t-glow: #d3a35c; --d-glow: #a37d45; --t-sea: #37484f; --d-sea: #28363b; --t-moss: #5f6659; --d-moss: #484d43; --t-wall: #16181c; --d-wall: #0e1013; --t-sheet: #22262b; --d-sheet: #181b1f; --t-gloss: #1e2025; --d-gloss: #15161a; --t-desk: #2f2d2c; --d-desk: #222020;
+  --t-pale: #ece4d6; --d-pale: #b6b0a5; --t-dark: #383c44; --d-dark: #292c33; --t-metal: #e0b069; --d-metal: #ad874f; --t-cloth: #5f7f86; --d-cloth: #486166; --t-stone: #676563; --d-stone: #4e4c4b; --t-clay: #ae8a6a; --d-clay: #866950; --t-wood: #43392c; --d-wood: #322a20; --t-paper: #f3ebdd; --d-paper: #bcb6ab; --t-ink: #16181c; --d-ink: #0e1013; --t-paint: #d3a35c; --d-paint: #a37d45; --t-glow: #d3a35c; --d-glow: #a37d45; --t-sea: #37484f; --d-sea: #28363b; --t-moss: #5f6659; --d-moss: #484d43; --t-wall: #16181c; --d-wall: #0e1013; --t-sheet: #22262b; --d-sheet: #181b1f; --t-gloss: #292b31; --d-gloss: #1d1f23; --t-desk: #2f2d2c; --d-desk: #222020;
   --serif: "Desk Serif", "Iowan Old Style", Palatino, Georgia, serif;
   --edge: clamp(1.25rem, 5.6vw, 6.5rem);
   --bar: 3.25rem; --quick: .28s; --out: cubic-bezier(.2, .7, .2, 1);
