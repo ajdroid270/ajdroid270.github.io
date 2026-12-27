@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajay Bhargav, software developer</title>
+<meta name="description" content="Ajay Bhargav (AJ), software developer. Android apps, tools and a few creatures, on a desk you can walk along.">
+<meta name="theme-color" content="#16181c">
+<link rel="canonical" href="https://ajdroid270.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ajdroid270.github.io/">
+<meta property="og:title" content="Ajay Bhargav, software developer">
+<meta property="og:description" content="Ajay Bhargav (AJ), software developer. Android apps, tools and a few creatures, on a desk you can walk along.">
+<meta property="og:image" content="https://ajdroid270.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="I build software and name it after myths. Mostly. Beside it, a dark room with a mask, a raven, a paint tin, an island and a clay golem on a desk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preload" href="fonts/desk-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.className = "js"</script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true">
+<!-- art: drawn from the 3D models by 3d/forge/flat.mjs -->
+<!-- /art -->
+</svg>
+<div class="stage" id="stage" aria-hidden="true"><svg class="row" id="row"></svg></div>
+
+<header class="bar">
+<a class="name" href="#top">AJ’s desk</a>
+<a class="worn" href="#theme-engine" aria-label="Themes. Wearing lamp-black.json"><i></i><span id="current">lamp-black.json</span></a>
+<time id="clock"></time>
+<button id="mode" type="button" hidden></button>
+</header>
+
+<main>
+<section class="hero" id="top">
+<div class="words">
+<h1>I build software and name it after myths. Mostly.</h1>
+<p>I’m Ajay Bhargav, a software developer. AJ is fine. I build Android apps, tools for notes, and a harness that keeps coding agents busy.</p>
+<p>Pick something up: the first five are private for now, the rest is out in the open.</p>
+<div class="acts"><a class="btn" href="https://github.com/ajdroid270">Find me on GitHub</a><span class="hint js-only">Scroll to walk along the desk.</span></div>
+</div>
+</section>
+
+<section class="stop" id="alterego" aria-labelledby="alterego-h" data-name="the mask" data-art="mask">
+<svg class="pic" viewBox="@VB-mask@" aria-hidden="true"><use href="#art-mask"/></svg>
+<div class="words">
+<div class="head"><h2 id="alterego-h">AlterEgo</h2><p class="kind">An Android app. Kotlin and Jetpack Compose.</p></div>
+<div class="beats">
+<p>For writing something down quickly, and finding it again when it matters. The second half is the hard one.</p>
+<p>It is local-first, and what you write stays plain Markdown files.</p>
+<p>The name: everyone has another self. This one takes notes.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="alterego" data-go="Turn it round" data-back="Turn it back">Turn it round</button>
+<p class="step js-only"><a href="#top" aria-label="Back to the whole desk"><span aria-hidden="true">←</span><span class="long"> the whole desk</span></a><a href="#muninn" aria-label="On to the raven"><span class="long">the raven </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="muninn" aria-labelledby="muninn-h" data-name="the raven" data-art="raven">
+<svg class="pic" viewBox="@VB-raven@" aria-hidden="true"><use href="#art-raven"/></svg>
+<div class="words">
+<div class="head"><h2 id="muninn-h">Muninn</h2><p class="kind">An MCP server. TypeScript.</p></div>
+<div class="beats">
+<p>It turns a folder of Markdown files into a graph you can ask questions. The good ones: “what is blocked?” and “what got dropped?”</p>
+<p>The name: Muninn is one of Odin’s two ravens. It is usually translated as memory.</p>
+<p class="js-only" id="memory"></p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-dropped>Show me what I dropped</button>
+<p class="step js-only"><a href="#alterego" aria-label="Back to the mask"><span aria-hidden="true">←</span><span class="long"> the mask</span></a><a href="#theme-engine" aria-label="On to the paint"><span class="long">the paint </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="theme-engine" aria-labelledby="theme-engine-h" data-name="the paint" data-art="tin">
+<svg class="pic" viewBox="@VB-tin@" aria-hidden="true"><use href="#art-tin"/></svg>
+<div class="words">
+<div class="head"><h2 id="theme-engine-h">theme-engine</h2><p class="kind">A runtime theme engine for Jetpack Compose. Kotlin.</p></div>
+<div class="beats">
+<p>Themes are JSON files. They reload in about a second and are checked for contrast as they load. A bad file never crashes the app; the last good theme stays.</p>
+<p>The name: no myth. It is an engine, for themes.</p>
+</div>
+<div class="studio js-only" id="studio" data-view="files">
+<p class="verdict" id="verdict" role="status"></p>
+<div class="files" id="files" role="group" aria-label="Theme files"></div>
+<div class="tools">
+<button class="btn" type="button" id="random">Random</button>
+<button class="btn plain" type="button" id="undo" disabled>Undo</button>
+<button class="btn plain" type="button" id="edit" aria-expanded="false" aria-controls="sheet">Edit</button>
+<button class="btn plain" type="button" id="suggest" aria-expanded="false" aria-controls="sheet">Suggest it</button>
+</div>
+<div class="sheet" id="sheet">
+<div class="sheet-top"><b id="sheet-name"></b><button class="btn plain" type="button" id="sheet-back" hidden>Back to the file</button><button class="btn plain" type="button" id="sheet-close">Done</button></div>
+<div class="pane editor" data-pane="edit"><label class="sr" for="theme-file">The open theme file, yours to edit</label><textarea id="theme-file" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea><div class="swatches" id="swatches"></div></div>
+<div class="pane wheel" data-pane="wheel"><div class="disc" id="disc" role="application" aria-label="Hue and strength" aria-roledescription="colour wheel" tabindex="0"><i></i></div><div class="wheel-side"><label for="lightness">Lightness</label><input id="lightness" type="range" min="0" max="100" step="0.5"><output id="wheel-says" for="disc lightness" aria-live="polite"></output></div></div>
+<form class="pane suggest" data-pane="suggest" id="suggest-form"><label for="palette-name">Name it<input id="palette-name" maxlength="24" autocomplete="off" spellcheck="false" placeholder="first-frost"></label><p id="suggest-says">Opens a public issue on GitHub, filled in. Nothing is sent until you press the button there. No account? Share the link instead.</p><div class="tools"><button class="btn" type="submit">Open the issue</button><button class="btn plain" type="button" id="share">Share a link</button></div></form>
+</div>
+</div><div class="acts">
+<p class="step js-only"><a href="#muninn" aria-label="Back to the raven"><span aria-hidden="true">←</span><span class="long"> the raven</span></a><a href="#berk" aria-label="On to the island"><span class="long">the island </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="berk" aria-labelledby="berk-h" data-name="the island" data-art="berk">
+<svg class="pic" viewBox="@VB-berk@" aria-hidden="true"><use href="#art-berk"/></svg>
+<div class="words">
+<div class="head"><h2 id="berk-h">Berk</h2><p class="kind">My harness for running coding agents. Kotlin.</p></div>
+<div class="beats">
+<p>Two parts: a daemon on the Mac, and an Android app.</p>
+<p>The name: Berk is the Viking island in <cite>How to Train Your Dragon</cite>.</p>
+<p>Coding agents are also useful, also a bit much, and also go better with some training.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="berk" data-go="Call the boats in" data-back="Let them wander">Call the boats in</button>
+<p class="step js-only"><a href="#theme-engine" aria-label="Back to the paint"><span aria-hidden="true">←</span><span class="long"> the paint</span></a><a href="#golem" aria-label="On to the clay figure"><span class="long">the clay figure </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="golem" aria-labelledby="golem-h" data-name="the clay figure" data-art="golem">
+<svg class="pic" viewBox="@VB-golem@" aria-hidden="true"><use href="#art-golem"/></svg>
+<div class="words">
+<div class="head"><h2 id="golem-h">Golem</h2><p class="kind">My dotfiles. Shell, with chezmoi.</p></div>
+<div class="beats">
+<p>They turn a blank machine into my machine.</p>
+<p>The name: a golem is a clay figure brought to life by words. Same here, except the words are shell scripts.</p>
+<p class="js-only" id="asleep" role="status">This one is asleep. Golems start when you give them the word.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="golem" data-go="Give it the word" data-back="Take the word back">Give it the word</button>
+<p class="step js-only"><a href="#berk" aria-label="Back to the island"><span aria-hidden="true">←</span><span class="long"> the island</span></a><a href="#scroll" aria-label="On to the scroll"><span class="long">the scroll </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="scroll" aria-labelledby="scroll-h" data-name="the scroll" data-art="scroll">
+<svg class="pic" viewBox="@VB-scroll@" aria-hidden="true"><use href="#art-scroll"/></svg>
+<div class="words">
+<div class="head"><h2 id="scroll-h" class="long-title">Custom ScrollView support</h2><p class="kind">A merged pull request to react-native-wheel-scrollview-picker.</p></div>
+<div class="beats">
+<p>It lets you bring your own ScrollView to the wheel picker.</p>
+<p>The name: it is a ScrollView change, so it is a scroll.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="scroll" data-go="Unroll it" data-back="Roll it up">Unroll it</button>
+<a class="go" href="https://github.com/rheng001/react-native-wheel-scrollview-picker/pull/18"><span class="long">Read </span>pull request #18</a>
+<p class="step js-only"><a href="#golem" aria-label="Back to the clay figure"><span aria-hidden="true">←</span><span class="long"> the clay figure</span></a><a href="#fork" aria-label="On to the fork"><span class="long">the fork </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="fork" aria-labelledby="fork-h" data-name="the fork" data-art="fork">
+<svg class="pic" viewBox="@VB-fork@" aria-hidden="true"><use href="#art-fork"/></svg>
+<div class="words">
+<div class="head"><h2 id="fork-h" class="long-title">transaction-sms-parser</h2><p class="kind">My fork.</p></div>
+<div class="beats">
+<p>It reads transaction messages. My version is better at the UPI and card ones.</p>
+<p>The name: it is a fork.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="fork" data-go="Read the message" data-back="Put it back together">Read the message</button>
+<a class="go" href="https://github.com/ajdroid270/transaction-sms-parser"><span class="long">See the fork </span>on GitHub</a>
+<p class="step js-only"><a href="#scroll" aria-label="Back to the scroll"><span aria-hidden="true">←</span><span class="long"> the scroll</span></a><a href="#first-try" aria-label="On to the old folder"><span class="long">the old folder </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+<section class="stop" id="first-try" aria-labelledby="first-try-h" data-name="the old folder" data-art="folder">
+<svg class="pic" viewBox="@VB-folder@" aria-hidden="true"><use href="#art-folder"/></svg>
+<div class="words">
+<div class="head"><h2 id="first-try-h">The first try</h2><p class="kind">This site, 2021.</p></div>
+<div class="beats">
+<p>I started this site as a desktop, with a menu bar, folder icons and a wallpaper. Then I never finished it.</p>
+<p>This is me finishing it. I kept one folder.</p>
+<p>Inside the folder: nothing. It was that kind of project.</p>
+</div>
+<div class="acts">
+<button class="btn js-only" type="button" data-play="first-try" data-go="Open it" data-back="Shut it">Open it</button>
+<p class="step js-only"><a href="#fork" aria-label="Back to the fork"><span aria-hidden="true">←</span><span class="long"> the fork</span></a><a href="#end" aria-label="On to the whole desk"><span class="long">the whole desk </span><span aria-hidden="true">→</span></a></p>
+</div>
+</div>
+</section>
+
+<section class="end" id="end" tabindex="-1" aria-labelledby="end-h">
+<div class="words">
+<h2 id="end-h">That is the whole desk.</h2>
+<p id="dropped"></p>
+<div class="acts"><a class="btn" href="https://github.com/ajdroid270">Find me on GitHub</a><button class="btn plain js-only" type="button" data-dropped>Show me what I dropped</button><a class="go" href="#top">Back to the start</a></div>
+<p class="thanks">Some of these things were made by other people. <a href="https://github.com/ajdroid270/ajdroid270.github.io/blob/main/CREDITS.md">Credits</a></p>
+</div>
+</section>
+</main>
+
+<nav class="trail" aria-label="Along the desk">
+<ol>
+<li><a href="#alterego"><svg viewBox="@VB-mask@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-mask"/></svg><span><b>AlterEgo</b> <i>catches a thought before it goes</i></span></a></li>
+<li><a href="#muninn"><svg viewBox="@VB-raven@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-raven"/></svg><span><b>Muninn</b> <i>remembers what I dropped</i></span></a></li>
+<li><a href="#theme-engine"><svg viewBox="@VB-tin@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-tin"/></svg><span><b>theme-engine</b> <i>repaints apps, and this room</i></span></a></li>
+<li><a href="#berk"><svg viewBox="@VB-berk@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-berk"/></svg><span><b>Berk</b> <i>keeps the coding agents in line</i></span></a></li>
+<li><a href="#golem"><svg viewBox="@VB-golem@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-golem"/></svg><span><b>Golem</b> <i>builds my machine from nothing</i></span></a></li>
+<li><a href="#scroll"><svg viewBox="@VB-scroll@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-scroll"/></svg><span><b>A scroll</b> <i>a merged pull request</i></span></a></li>
+<li><a href="#fork"><svg viewBox="@VB-fork@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-fork"/></svg><span><b>A fork</b> <i>reads bank texts better</i></span></a></li>
+<li><a href="#first-try"><svg viewBox="@VB-folder@" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#art-folder"/></svg><span><b>2021</b> <i>the first go at this site</i></span></a></li>
+</ol>
+</nav>
+<script src="palette.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>
