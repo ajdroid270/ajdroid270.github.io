@@ -93,7 +93,7 @@
     return {
       pale: pale, dark: deep, metal: metal, cloth: cloth,
       stone: tone(blend(deep, pale, .42), function (c) { return [c[0], c[1] * .8]; }),
-      clay: tone(blend(pale, accent, .5), function (c) { return [clamp(c[0] - .1, .56, .7), Math.min(c[1], .085)]; }),
+      clay: (function () { var c = lch(blend(pale, accent, .5)); return hex(clamp(c[0] - .14, .54, .66), Math.min(c[1], .075), c[2] - 14); })(),
       wood: tone(blend(deep, accent, .3), function (c) { return [clamp(c[0] - .02, .3, .4), Math.min(c[1], .06)]; }),
       paper: tone(pale, function (c) { return [Math.min(.95, c[0] + .02), c[1]]; }), ink: deep,
       paint: accent, glow: tone(accent, function (c) { return [Math.max(.74, c[0]), c[1]]; }),

@@ -21,7 +21,7 @@ const SURFACE = {
   pale: [.55, 0, .35, 0], dark: [.46, 0, .3, 0], metal: [.3, 1, .25, 0], cloth: [.62, 0, .5, 0],
   stone: [.86, 0, .9, 0], clay: [.78, 0, .8, 0], wood: [.52, 0, .7, 0], paper: [.88, 0, .3, 0],
   ink: [.7, 0, 0, 0], paint: [.16, 0, 0, 0], glow: [.4, 0, 0, 1], sea: [.14, 0, .1, 0],
-  moss: [.95, 0, 1, 0], wall: [.6, 0, 0, 0], sheet: [.6, 0, 0, 0], gloss: [.2, 0, .1, 0], desk: [.42, 0, .6, 0]
+  moss: [.95, 0, 1, 0], wall: [.6, 0, 0, 0], sheet: [.6, 0, 0, 0], gloss: [.2, 0, .1, 0], desk: [.7, 0, .6, 0]
 };
 export const ROLES = Object.keys(SURFACE), N = ROLES.length;
 const colours = () => ROLES.map(() => new Color());
@@ -68,10 +68,10 @@ function noiseMap() {
 // bones: extra vertex code that bends the shape (the raven's neck). floor: this is the desk itself.
 export function surface({ floor = false, side = 0 } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1, side });
-  shared.uGrain.value = noiseMap();
+  shared.uGrain.value = noiseMap(); m.userData.uSeen = { value: 1 };
   m.defines = { ...m.defines, ...(floor ? { FLOOR: 1 } : {}) };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, shared, { uSeen: m.userData.uSeen ||= { value: 1 } });
+    Object.assign(s.uniforms, shared, { uSeen: m.userData.uSeen });
     s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>
       attribute vec4 _look; flat varying int vRole; varying vec2 vLook; varying vec3 vAt; varying vec3 vOwn; varying vec3 vOwnN;`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -83,7 +83,7 @@ export function surface({ floor = false, side = 0 } = {}) {
       float gGrain; float gSpill; vec4 gSurface; vec3 gTone;`)
       .replace("#include <color_fragment>", `
       gSurface = uSurface[vRole];
-      gSpill = 1. - smoothstep(uSpill.z - 9., uSpill.z, distance(vAt, vec3(uSpill.x, 0., uSpill.y)) + sin(vAt.x * .31) * 1.6 + sin(vAt.z * .43 + 1.) * 1.6);
+      gSpill = uSpill.z > 9e5 ? 1. : 1. - smoothstep(uSpill.z - 9., uSpill.z, distance(vAt, vec3(uSpill.x, 0., uSpill.y)) + sin(vAt.x * .31) * 1.6 + sin(vAt.z * .43 + 1.) * 1.6);
       gTone = mix(uOld[vRole], uNew[vRole], gSpill);
       if (vRole == 4) gTone = mix(gTone, mix(uOld[12], uNew[12], gSpill), smoothstep(.35, .65, vLook.y));
       if (vRole == 7) gTone *= 1. - .22 * vLook.y;
@@ -102,17 +102,11 @@ export function surface({ floor = false, side = 0 } = {}) {
           normal = normalize(abs(det) * normal - .035 * gSurface.z * sign(det) * (hx * r1 + hy * r2)); }
       #endif`)
       .replace("#include <aomap_fragment>", `float open = vLook.x; reflectedLight.indirectDiffuse *= open; reflectedLight.indirectSpecular *= mix(open * open, 1., .1);
-      reflectedLight.directDiffuse *= mix(1., open, .45); reflectedLight.directSpecular *= smoothstep(.1, .6, open);`)
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = gTone * gSurface.w * 1.1;")
-      .replace("#include <opaque_fragment>", `
-      vec3 behind = air(gSpill);
-      float far = smoothstep(uHaze.x, uHaze.y, length(vViewPosition)); 
+      reflectedLight.directDiffuse *= mix(1., open, .45); reflectedLight.directSpecular *= smoothstep(.1, .6, open);
       #ifdef FLOOR
-        outgoingLight = mix(outgoingLight, behind, max(far, uFlat));
-      #else
-        outgoingLight = mix(behind, outgoingLight, uSeen * (1. - far));
-      #endif
-      #include <opaque_fragment>`)
+        reflectedLight.directSpecular *= .12; reflectedLight.indirectSpecular *= .5;
+      #endif`)
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance = gTone * gSurface.w * 1.1;")
       .replace("#include <dithering_fragment>", `
       #ifndef FLOOR
       if (uFlat > 0.) {                                 // what is left when the light goes out: two tones each, as in the drawings
@@ -120,6 +114,14 @@ export function surface({ floor = false, side = 0 } = {}) {
         vec3 two = mix(gTone * .56, gTone, step(.22, n * mix(1., vLook.x, .5)));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, sRGBTransferOETF(vec4(two, 1.)).rgb, uFlat);
       }
+      #endif
+      // into the air behind, last of all, so that air is the same air everywhere
+      vec3 behind = sRGBTransferOETF(vec4(air(1.), 1.)).rgb;
+      float far = smoothstep(uHaze.x, uHaze.y, length(vViewPosition));
+      #ifdef FLOOR
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, behind, max(far, uFlat));
+      #else
+        gl_FragColor.rgb = mix(behind, gl_FragColor.rgb, uSeen * (1. - far));
       #endif
       gl_FragColor.rgb += dither();`)
       .replace("void main() {", `vec3 vFlatN() { return inverseTransformDirection(normalize(vNormal), viewMatrix); }
@@ -132,7 +134,7 @@ export function surface({ floor = false, side = 0 } = {}) {
 export const backdrop = new ShaderMaterial({
   uniforms: { ...shared }, depthTest: false, depthWrite: false,
   vertexShader: "void main() { gl_Position = vec4(position.xy, 1., 1.); }",
-  fragmentShader: `${AIR} uniform vec3 uSpill; void main() { gl_FragColor = vec4(air(uSpill.z > 900. ? 1. : smoothstep(120., 260., uSpill.z)), 1.); 
+  fragmentShader: `${AIR} void main() { gl_FragColor = vec4(air(1.), 1.); 
     #include <colorspace_fragment>
     gl_FragColor.rgb += dither(); }`
 });

@@ -120,7 +120,7 @@ export const JOBS = {
     console.log("houses at", picks.map(s => [s.x, +s.hi.toFixed(1), s.z].join()).join(" | "), "peak", Math.max(...spots.map(s => s.hi)).toFixed(1), JSON.stringify(spots.sort((a, b) => b.hi - a.hi)[0]));
     const boat = new Part("boat"), ship = fit((await found("ship.glb")).map(x => ({ ...x, g: withNormals(x.g) })), "z", 7.4), sr = { DarkWood: "wood", Wood: "wood", LightWood: "wood", White: "pale", Red: "cloth" };
     for (const x of ship) boat.add(x.g.rotateY(Math.PI / 2), sr[x.mat], { crease: 38 });
-    const sun = new Part("sun").add(lathe([[0, .22], [3.5, .22], [3.75, .1], [3.75, -.1], [3.5, -.22], [0, -.22]], 64).rotateX(Math.PI / 2), "metal", { crease: 30 }), pole = new Part("pole").add(new T.CylinderGeometry(.13, .13, 26, 12).translate(0, 13, 0), "metal");
+    const sun = new Part("sun").add(lathe([[0, .22], [3.5, .22], [3.75, .1], [3.75, -.1], [3.5, -.22], [0, -.22]], 64).rotateX(Math.PI / 2), "glow", { crease: 30 }), pole = new Part("pole").add(new T.CylinderGeometry(.13, .13, 26, 12).translate(0, 13, 0), "metal");
     shade([[sea], [land], [town]], 6); shade([[boat]], 1.6); shade([[sun]], 3, false);
     return [sea, land, town, boat, sun, pole];
   },
