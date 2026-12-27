@@ -113,12 +113,12 @@
   // at a time as you scroll on: the text is all there, nothing scrolls inside anything.
   function fold(p, limit) {
     const cell = $(".beats", p), beats = $$(".beats > p", p);
-    p.classList.remove("folded", "tight"); cell.style.height = ""; beats.forEach(b => { b.style.transform = ""; });
+    p.classList.remove("folded", "tight", "snug"); cell.style.height = ""; beats.forEach(b => { b.style.transform = ""; });
     if (p.offsetHeight <= limit) return [null];
     p.classList.add("folded");
     const line = parseFloat(getComputedStyle(cell).lineHeight) || 24;
     cell.style.height = "0px";
-    if (limit - p.offsetHeight < 2 * line) p.classList.add("tight");
+    for (const c of ["tight", "snug"]) if (limit - p.offsetHeight < 2 * line) p.classList.add(c);
     const room = Math.max(2, Math.floor((limit - p.offsetHeight) / line)), tall = beats.map(b => Math.round(b.offsetHeight / line)), show = Math.min(room, Math.max(...tall));
     cell.style.height = Math.ceil(show * line) + "px";
     const out = [];
@@ -655,7 +655,7 @@
   }
   const same = (a, b) => a.every((x, i) => x.toLowerCase() === b[i].toLowerCase());
   let quiet = true;               // nothing has been touched yet
-  const say = s => { verdict.textContent = s; if (!quiet && !verdict.classList.contains("said")) { verdict.classList.add("said"); if (live && (!box.side || box.low)) relayout(true); } };
+  const say = s => { verdict.textContent = s; if (!quiet && !verdict.classList.contains("said")) { verdict.classList.add("said"); if (live && (!box.side || box.low || verdict.closest(".snug"))) relayout(true); } };
   function tell(n, c) { say(`${n} loaded. Ink on wall ${pal.show(pal.ratio(c[1], c[0]))}, ink on paper ${pal.show(pal.ratio(c[1], c[2]))}.`); }
   function called(n) {
     name = n; $("#current").textContent = n; $(".worn").setAttribute("aria-label", "Themes. Wearing " + n); $("#sheet-name").textContent = n;
