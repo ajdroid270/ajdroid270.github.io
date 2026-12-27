@@ -377,7 +377,7 @@
     if (paint(dt)) busy = true;
     page(k);
     // a device that cannot keep up gets fewer pixels, not fewer frames
-    if (busy && gap < 200 && flat < .9) { gap > 30 ? slow++ : quick++; if (slow > 40 && slow > quick * .6) { if (deep) deep.easier(); slow = quick = 0; } if (quick > 300) slow = quick = 0; }
+    if (busy && gap < 200 && flat < .9) { gap > 24 ? slow++ : quick++; if (slow > 40 && slow > quick * .6) { if (deep) deep.easier(); slow = quick = 0; } if (quick > 300) slow = quick = 0; }
     if (busy || !last) requestAnimationFrame(frame); else running = false;
   }
   // a blink is two frames, one shut and one open
@@ -618,28 +618,21 @@
 
   const studio = $("#studio"), editor = $("#theme-file"), verdict = $("#verdict"), files = $("#files"), swatches = $("#swatches"), sheet = $("#sheet");
   let name = "lamp-black.json", worn = pal.FILES[name], dye = null, past = [], onPage = worn;
-  let toned = 0, late = 0;
   function dress(c) {
     onPage = c;
     const s = root.style, t = pal.pack(c), tone = pal.tones(c), night = tone.night;
     pal.KEYS.forEach(k => s.setProperty("--" + k, t[k]));
+    // the drawings have two tones of everything, like the room when its light is out
+    for (const k in tone) if (typeof tone[k] === "string") {
+      const lift = night && (k === "dark" || k === "gloss") ? 5 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
+      s.setProperty("--t-" + k, two(1)); s.setProperty("--d-" + k, two(.56));      // black things on a black wall need a little more
+    }
     const soft = pal.blend(t.ink, t.wall, night ? .26 : .1);
     s.setProperty("--soft", Math.min(pal.ratio(soft, t.wall), pal.ratio(soft, t.paper)) >= 4.6 ? soft : t.ink);
     s.setProperty("--on", pal.on(tone.paint, c)); s.setProperty("--paint", tone.paint);
     s.setProperty("--line", pal.blend(t.wall, t.ink, night ? .2 : .24));
     root.classList.toggle("night", night);
-    // while colours run, the little drawings follow ten times a second: enough to see, a lot less to draw
-    clearTimeout(late);
-    if (flat || !live || performance.now() - toned > 100) draw(c, tone); else late = setTimeout(() => draw(onPage, pal.tones(onPage)), 110);
-  }
-  // the drawings have two tones of everything, like the room when its light is out
-  function draw(c, tone) {
-    toned = performance.now();
-    for (const k in tone) if (typeof tone[k] === "string") {
-      const lift = tone.night && (k === "dark" || k === "gloss") ? 5 : 1, two = f => "#" + pal.linear(tone[k]).map(v => pal.byte(v * f * lift)).join("");
-      root.style.setProperty("--t-" + k, two(1)); root.style.setProperty("--d-" + k, two(.56));      // black things on a black wall need a little more
-    }
-    $('meta[name="theme-color"]').content = pal.pack(c).wall;
+    $('meta[name="theme-color"]').content = t.wall;
   }
   // how: "spill" pours new paint over the room, "live" follows a finger, "" is simply so
   function wear(c, how) {

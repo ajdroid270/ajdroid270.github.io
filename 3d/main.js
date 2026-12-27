@@ -235,7 +235,7 @@ function aimCamera(c, st, D, f, m) {
 let sized = "";
 function size(b) { box = b; }
 function fit() {
-  const cap = Math.sqrt((small ? 1.5e6 : 4.4e6) / (box.w * box.full)), ratio = Math.min(devicePixelRatio || 1, 2, Math.max(1, cap)) * slack, key = [box.w, box.full, ratio].join();
+  const cap = Math.sqrt((small ? 1e6 : 4.4e6) / (box.w * box.full)), ratio = Math.min(devicePixelRatio || 1, 2, Math.max(1, cap)) * slack, key = [box.w, box.full, ratio].join();
   if (key === sized) return;
   sized = key;
   if (gl.getPixelRatio() !== ratio) gl.setPixelRatio(ratio);
@@ -288,7 +288,7 @@ function hit(x, y) {
 
 canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); api.ready = false; desk.lost(); });
 canvas.addEventListener("webglcontextrestored", () => { api.ready = true; desk.found(); });
-const api = { canvas, ready: false, draw, hit, size, wear, refuse, easier() { if (slack > .55) { slack *= .82; size(box); } } };
+const api = { canvas, ready: false, draw, hit, size, wear, refuse, easier() { if (slack > .9) { slack = .82; size(box); } } };
 if (/[?&]look\b/.test(location.search)) window.room = { T: { Vector3, WebGLRenderTarget, OrthographicCamera }, gl, scene, camera, light, shared, things, get bird() { return bird; }, w };
 desk.arrived(api); size(desk.state.box);
 build().catch(e => { console.warn("The 3D desk did not start:", e); desk.failed(); });
