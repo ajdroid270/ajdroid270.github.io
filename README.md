@@ -10,6 +10,7 @@ Plain HTML, CSS and JavaScript, plus one built file for the 3D. No tracking, not
 - `desk.js`: the walk. Where the camera stands, how big things are (in centimetres, one table), the words, the paint, the raven's memory, and the flat desk.
 - `desk3d.js`: the room, built from `3d/`. It loads after the page does. Without WebGL, or with reduced motion on, you get the flat desk instead. The button in the top bar presses one into the other.
 - `models/`: the things, one file each. `art.js`: the second act of the drawings.
+- `alterego/`: two plain pages about the AlterEgo app, one of them its privacy policy. They use no script.
 - `404.html`: stands alone, because it can be served from any path.
 
 ## A new theme
