@@ -40,17 +40,22 @@ nav a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0}
 </ul>
 <p>It reads who sent them and when and, where it needs to, the subject and text. It can also show me the names of attached files.</p>
 <h2>What it uses them for</h2>
-<p>Only to check my own payments in the app and to show me an email when I ask for it. The data isn't sold, used for ads, used to judge credit, or used to train AI models.</p>
+<p>Only to check my own payments in the app and to show me an email when I ask for it. I don't sell the data, and I don't use it for ads, to judge credit or to train AI models.</p>
 <h2>What it keeps</h2>
-<p>On my phone: the addresses of the banks and shops I confirmed, my Google account addresses, and counts. It doesn't keep the emails.</p>
+<p>On my phone only: the email addresses of senders it found and what I answered about them, which of my payments it searched for and matched, my Google account addresses, and totals. It doesn't keep the emails.</p>
 <h2>Who gets it</h2>
-<p>Nobody gets my emails. The app has no server: my phone talks to Google directly, over an encrypted connection. The only thing that leaves the phone is totals, such as how many emails matched a payment. I use those, also with AI coding tools, to test and fix the app.</p>
+<p>The app has no server of its own. Data leaves my phone in three ways:</p>
+<ul>
+<li><strong>Gmail:</strong> the app sends its searches to Google, for example the amount and date of a payment.</li>
+<li><strong>Google's Gemini models:</strong> to check whether a shop's email belongs to a payment, the app can send the email's sender, time and text, with the payment's amount, time, direction and payee. It first removes links, other email addresses and most numbers. Names and places can stay in. Emails from banks aren't sent. I use Google's paid service, where Google doesn't use this data to improve its products. Google can keep it for a limited time to check for misuse, and its staff may read what gets flagged.</li>
+<li><strong>Totals:</strong> numbers such as how many emails matched a payment. I use those, also with AI coding tools, to test and fix the app.</li>
+</ul>
 <h2>How to delete it</h2>
-<p>Turning the email check off in the app gives the permission back to Google and deletes what the app kept from it. The permission can also be removed at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a></p>
+<p>Turning the email check off in the app gives the permission back to Google and deletes what the app kept from it. The permission can also be removed at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a>.</p>
 <h2>Google's rules</h2>
 <p>AlterEgo's use and transfer of information received from Google APIs follows the Google API Services User Data Policy (<a href="https://developers.google.com/terms/api-services-user-data-policy">https://developers.google.com/terms/api-services-user-data-policy</a>), including the Limited Use requirements.</p>
 <h2>Changes and questions</h2>
-<p>If the app starts to use Gmail data in a new way, this page changes first. Questions: find me on GitHub, <a href="https://github.com/ajdroid270">https://github.com/ajdroid270</a></p>
+<p>If the app starts to use Gmail data in a new way, this page changes first. Questions: find me on GitHub, <a href="https://github.com/ajdroid270">https://github.com/ajdroid270</a>.</p>
 </main>
 </body>
 </html>
